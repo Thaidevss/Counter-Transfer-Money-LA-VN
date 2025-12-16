@@ -12,27 +12,20 @@
         </a-button>
       </template>
     </a-page-header> -->
-    <a-page-header
+    <!-- <a-page-header
       :title="pageTitle"
       :sub-title="pageSubtitle"
       class="page-header"
     >
       <template #extra>
-        <!-- ปุ่ม Export -->
         <a-button type="default" @click="handleExport" :loading="exporting">
           <template #icon>
             <ExportOutlined />
           </template>
           Export to Excel
         </a-button>
-        
-        <!-- หรือถ้าต้องการแสดงใน TransferTable -->
-        <!-- <a-button type="primary" @click="router.push('/')">
-          <plus-outlined />
-          New Transfer
-        </a-button> -->
       </template>
-    </a-page-header>
+    </a-page-header> -->
 
     <TransferTable 
       :data="transfers"
@@ -86,7 +79,7 @@ const transfers = computed(() => {
   console.log('📊 All transfers:', transferStore.transfers)
   
   const historyTransfers = transferStore.transfers.filter(transfer => 
-    transfer.status === 'failed'
+    transfer.status === 'failed' || transfer.status === 'authorized_level1'
   )
   
   console.log('📋 History transfers:', historyTransfers)

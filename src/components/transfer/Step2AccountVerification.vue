@@ -7,21 +7,21 @@
           <div class="header-section">
             <div class="step-indicator">
               <span class="step-number">2</span>
-              <span class="step-text">Verify Account</span>
+              <span class="step-text">{{ $t('step2.title') }}</span>
             </div>
             <h2 class="page-title">
-              {{ mode === 'edit' ? 'Edit Recipient Account' : 'Verify Recipient Account' }}
+              {{ $t(`step2.pageTitle.${mode}`) }}
             </h2>
             <p class="page-subtitle">
-              {{ mode === 'edit' ? 'Update beneficiary account details' : 'Enter the beneficiary\'s account number to verify account details' }}
+              {{ $t(`step2.pageSubtitle.${mode}`) }}
             </p>
           </div>
 
           <!-- Edit Mode Alert -->
           <a-alert
             v-if="mode === 'edit'"
-            message="Editing Account Details"
-            description="Updating account details will require re-verification."
+            :message="$t('step2.alerts.edit.message')"
+            :description="$t('step2.alerts.edit.description')"
             type="warning"
             show-icon
             closable
@@ -30,8 +30,8 @@
 
           <!-- Info Alert -->
           <a-alert
-            message="Account Verification Required"
-            description="Please verify the recipient's account details before proceeding with the transfer"
+            :message="$t('step2.alerts.info.message')"
+            :description="$t('step2.alerts.info.description')"
             type="info"
             show-icon
             class="info-alert"
@@ -80,15 +80,15 @@
 
           <!-- Current Account Info -->
           <div v-if="mode === 'edit' && initialData?.ACCOUNT_NO" class="current-account-info">
-            <div class="current-label">Current Account:</div>
+            <div class="current-label">{{ $t('step2.currentAccount.label') }}</div>
             <a-card class="current-account-card" :bordered="false">
               <div class="account-details">
                 <div class="detail-row">
-                  <span class="detail-label">Account Number:</span>
+                  <span class="detail-label">{{ $t('step2.currentAccount.accountNumber') }}</span>
                   <span class="detail-value">{{ initialData.ACCOUNT_NO }}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="detail-label">Account Name:</span>
+                  <span class="detail-label">{{ $t('step2.currentAccount.accountName') }}</span>
                   <span class="detail-value">{{ initialData.ACCOUNT_NAME }}</span>
                 </div>
               </div>
@@ -97,22 +97,22 @@
           
           <!-- Account Input -->
           <a-form-item
-            label="Beneficiary Account Number"
+            :label="$t('step2.form.accountNumber.label')"
             name="accountNo"
             :rules="[
-              { required: true, message: 'Please enter account number' },
-              { min: 5, message: 'Account number must be at least 5 characters' },
-              { max: 20, message: 'Account number must not exceed 20 characters' },
+              { required: true, message: $t('step2.validation.required') },
+              { min: 5, message: $t('step2.validation.min', { min: 5 }) },
+              { max: 20, message: $t('step2.validation.max', { max: 20 }) },
               { 
                 pattern: /^[A-Za-z0-9]+$/, 
-                message: 'Account number can only contain letters and numbers' 
+                message: $t('step2.validation.pattern') 
               }
             ]"
             class="account-input-item"
           >
             <a-input
               v-model:value="formState.accountNo"
-              placeholder="Enter recipient account number (letters and numbers only)"
+              :placeholder="$t('step2.form.accountNumber.placeholder')"
               size="large"
               :maxlength="20"
               @press-enter="handleVerify"
@@ -124,13 +124,13 @@
               </template>
               <template #suffix>
                 <div class="char-count">
-                  {{ formState.accountNo.length }}/20
+                  {{ $t('step2.labels.charCount', { current: formState.accountNo.length }) }}
                 </div>
               </template>
             </a-input>
             <div class="input-hint">
               <info-circle-outlined class="hint-icon" />
-              Account number may contain both letters and numbers
+              {{ $t('step2.form.accountNumber.hint') }}
             </div>
           </a-form-item>
 
@@ -148,11 +148,15 @@
               <template #icon>
                 <search-outlined v-if="!transferStore.verifying" />
               </template>
-              {{ transferStore.verifying ? 'Verifying Account...' : (mode === 'edit' ? 'Verify Updated Account' : 'Verify Account') }}
+              {{ 
+                transferStore.verifying 
+                  ? $t('step2.buttons.verify.verifying')
+                  : $t(`step2.buttons.verify.${mode}`)
+              }}
             </a-button>
             <div class="verify-note">
               <safety-certificate-filled class="note-icon" />
-              <span>Account verification is secure and encrypted</span>
+              <span>{{ $t('step2.verification.secure') }}</span>
             </div>
           </div>
         </a-col>
@@ -166,48 +170,48 @@
               <check-circle-filled class="success-icon" />
               <div class="success-text">
                 <h3>
-                  {{ mode === 'edit' ? 'Account Updated Successfully' : 'Account Verified Successfully' }}
+                  {{ $t(`step2.verification.success.${mode}`) }}
                 </h3>
                 <p>
-                  {{ mode === 'edit' ? 'Updated account details have been verified' : 'Account details have been verified and are ready for transfer' }}
+                  {{ $t(`step2.verification.success.description.${mode}`) }}
                 </p>
               </div>
             </div>
 
             <div class="account-details-grid">
               <div class="detail-item">
-                <span class="detail-label">Account Number</span>
+                <span class="detail-label">{{ $t('step2.verification.details.accountNumber') }}</span>
                 <span class="detail-value highlight">{{ accountInfo.accountNo }}</span>
                 <div v-if="mode === 'edit' && initialData?.ACCOUNT_NO !== accountInfo.accountNo" 
                      class="change-indicator">
-                   
+                  {{ $t('step2.labels.updated') }}
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Account Name</span>
+                <span class="detail-label">{{ $t('step2.verification.details.accountName') }}</span>
                 <span class="detail-value name-tag">{{ accountInfo.accountName }}</span>
                 <div v-if="mode === 'edit' && initialData?.ACCOUNT_NAME !== accountInfo.accountName" 
                      class="change-indicator">
-                  Updated
+                  {{ $t('step2.labels.updated') }}
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Currency</span>
+                <span class="detail-label">{{ $t('step2.verification.details.currency') }}</span>
                 <span class="detail-value currency">{{ accountInfo.currency }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Bank</span>
+                <span class="detail-label">{{ $t('step2.verification.details.bank') }}</span>
                 <span class="detail-value">{{ accountInfo.bankName }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Bank Code</span>
+                <span class="detail-label">{{ $t('step2.verification.details.bankCode') }}</span>
                 <span class="detail-value code">{{ accountInfo.bankCode }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Status</span>
+                <span class="detail-label">{{ $t('step2.verification.details.status') }}</span>
                 <a-tag color="green" class="status-tag">
                   <check-circle-outlined />
-                  Verified
+                  {{ $t('step2.verification.status.verified') }}
                 </a-tag>
               </div>
             </div>
@@ -219,7 +223,10 @@
                 class="edit-account-btn"
               >
                 <edit-outlined />
-                {{ mode === 'edit' ? 'Edit Account Again' : 'Verify Different Account' }}
+                {{ mode === 'edit' 
+                  ? $t('step2.buttons.editAgain')
+                  : $t('step2.buttons.differentAccount')
+                }}
               </a-button>
             </div>
           </a-card>
@@ -237,7 +244,7 @@
             :disabled="transferStore.verifying"
           >
             <arrow-left-outlined />
-            Back to {{ mode === 'edit' ? 'Bank Edit' : 'Bank Selection' }}
+            {{ $t('step2.buttons.back', { type: mode === 'edit' ? 'Bank Edit' : 'Bank Selection' }) }}
           </a-button>
         </a-col>
         <a-col :span="12">
@@ -250,7 +257,10 @@
             :loading="transferStore.verifying"
             class="next-btn"
           >
-            {{ mode === 'edit' ? 'Update & Continue' : 'Continue to Transfer' }}
+            {{ mode === 'edit' 
+              ? $t('step2.buttons.continue.edit')
+              : $t('step2.buttons.continue.create')
+            }}
             <arrow-right-outlined />
           </a-button>
         </a-col>
@@ -276,6 +286,9 @@ import {
 import { useTransferStore } from '../../stores/transfer'
 import { useBankStore } from '../../stores/bank'
 import { message } from 'ant-design-vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   initialData: {
@@ -318,7 +331,7 @@ onMounted(() => {
 
 async function handleVerify() {
   if (!formState.value.accountNo) {
-    message.warning('Please enter account number')
+    message.warning(t('step2.validation.required'))
     return
   }
 
@@ -336,7 +349,7 @@ async function handleVerify() {
     
     accountInfo.value = response
     
-    message.success('Account verified successfully')
+    message.success(t('step2.verification.success.create'))
   } catch (error) {
     errorMessage.value = error.message || 'Account verification failed'
     accountInfo.value = null
@@ -416,7 +429,7 @@ function handleNext() {
 }
 
 .page-title {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
   color: #0A146E;
   margin: 0 0 6px 0;

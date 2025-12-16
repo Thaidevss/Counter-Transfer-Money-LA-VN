@@ -391,7 +391,7 @@ const columns = [
   {
     title: 'Beneficiary Info',
     key: 'beneficiary_info',
-    width: 260,
+    width: 240,
   },
   {
     title: 'Amount Info',
@@ -402,9 +402,9 @@ const columns = [
   {
     title: 'Date & Time',
     key: 'datetime',
-    width: 150,
+    width: 170,
     customRender: ({ record }) => {
-      return `${formatDate(record.CREATE_DATE)} ${formatTime(record.CREATE_DATE)}`
+      return `${formatDate(record.authorized_at_level1)} ${formatTime(record.authorized_at_level1)}`
     }
   },
   {
@@ -501,6 +501,8 @@ function getStatusColor(status) {
 
 function getStatusText(status) {
   const texts = {
+    'authorized_level1' : 'Authorized L1',
+    'authorized_level2' : 'Authorized L2',
     'success': 'Success',
     'failed': 'Failed',
     'rejected': 'Rejected'
@@ -814,8 +816,8 @@ onMounted(() => {
 }
 
 .page-title {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: #0A146E;
   margin: 0 0 6px 0;
   letter-spacing: -0.3px;
@@ -939,7 +941,7 @@ onMounted(() => {
 
 .search-input :deep(.ant-input) {
   border-radius: 8px;
-  border: 2px solid #e8e8e8;
+  /* border: 2px solid #e8e8e8; */
 }
 
 .search-input :deep(.ant-input):hover {

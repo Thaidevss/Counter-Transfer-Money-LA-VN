@@ -7,21 +7,21 @@
           <div class="header-section">
             <div class="step-indicator">
               <span class="step-number">1</span>
-              <span class="step-text">Select Bank</span>
+              <span class="step-text">{{ $t('step1.title') }}</span>
             </div>
             <h2 class="page-title">
-              {{ mode === 'edit' ? 'Edit Destination Bank' : 'Choose Destination Bank' }}
+              {{ $t(`step1.pageTitle.${mode}`) }}
             </h2>
             <p class="page-subtitle">
-              {{ mode === 'edit' ? 'Update the recipient\'s bank in Vietnam' : 'Select the recipient\'s bank in Vietnam to continue with verification' }}
+              {{ $t(`step1.pageSubtitle.${mode}`) }}
             </p>
           </div>
 
           <!-- Edit Mode Alert -->
           <a-alert
             v-if="mode === 'edit'"
-            message="Editing Bank Selection"
-            description="Changing the bank will require re-verification of recipient account details."
+            :message="$t('step1.alerts.edit.message')"
+            :description="$t('step1.alerts.edit.description')"
             type="warning"
             show-icon
             closable
@@ -40,20 +40,20 @@
           >
             <template #description>
               <a-button size="small" type="link" @click="retryFetchBanks" class="retry-btn">
-                <reload-outlined /> Try Again
+                <reload-outlined /> {{ $t('step1.alerts.error.tryAgain') }}
               </a-button>
             </template>
           </a-alert>
           
           <a-form-item
-            label="Destination Bank"
+            :label="$t('step1.form.bankSelect.label')"
             name="bankCode"
-            :rules="[{ required: true, message: 'Please select destination bank' }]"
+            :rules="[{ required: true, message: $t('step1.form.bankSelect.requiredMessage') }]"
             class="bank-select-item"
           >
             <a-select
               v-model:value="formState.bankCode"
-              placeholder="Search and select bank..."
+              :placeholder="$t('step1.form.bankSelect.placeholder')"
               size="large"
               show-search
               :filter-option="filterBankOption"
@@ -61,7 +61,6 @@
               :disabled="bankStore.loading || bankList.length === 0"
               class="bank-select"
             >
-              <!-- เปลี่ยนจาก suffixIcon เป็น suffixIcon -->
               <template #suffixIcon>
                 <down-outlined />
               </template>
@@ -86,7 +85,7 @@
               <template #notFoundContent>
                 <div class="no-data-found">
                   <bank-outlined />
-                  <span>No banks found</span>
+                  <span>{{ $t('step1.states.noBanks') }}</span>
                 </div>
               </template>
             </a-select>
@@ -94,7 +93,7 @@
 
           <!-- Current Selection Display -->
           <div v-if="mode === 'edit' && initialData?.BANK_CODE" class="current-selection">
-            <div class="current-label">Current Selection:</div>
+            <div class="current-label">{{ $t('step1.labels.currentSelection') }}</div>
             <div class="current-bank-display">
               <div class="bank-icon">
                 <bank-outlined />
@@ -107,31 +106,16 @@
             </div>
           </div>
 
-          <!-- Selected Bank Display -->
-          <div v-if="selectedBank && (!mode === 'edit' || formState.bankCode !== initialData?.BANK_CODE)" 
-               class="selected-bank-display-wrapper">
-            <div class="selected-bank-display">
-              <div class="bank-icon">
-                <bank-outlined />
-              </div>
-              <div class="bank-info">
-                <span class="bank-name">{{ selectedBank.name }}</span>
-                <span class="bank-fullname">{{ selectedBank.fullName }}</span>
-              </div>
-              <span class="bank-code">{{ selectedBank.code }}</span>
-            </div>
-          </div>
-
           <!-- Loading State -->
           <div v-if="bankStore.loading && bankList.length === 0" class="loading-state">
             <a-spin size="large" />
-            <p class="loading-text">Loading available banks...</p>
+            <p class="loading-text">{{ $t('step1.labels.loading') }}</p>
           </div>
 
           <!-- Empty State -->
           <a-empty 
             v-if="!bankStore.loading && bankList.length === 0 && !bankStore.error"
-            description="No banks available at the moment"
+            :description="$t('step1.labels.noData')"
             class="empty-state"
           />
         </a-col>
@@ -147,7 +131,7 @@
             class="cancel-btn"
           >
             <close-outlined />
-            {{ mode === 'edit' ? 'Discard Changes' : 'Cancel' }}
+            {{ mode === 'edit' ? $t('step1.buttons.discardChanges') : $t('step1.buttons.cancel') }}
           </a-button>
         </a-col>
         <a-col :span="12">
@@ -159,7 +143,7 @@
             :disabled="!formState.bankCode || bankStore.loading"
             class="next-btn"
           >
-            {{ mode === 'edit' ? 'Update Bank' : 'Continue to Verify' }}
+            {{ mode === 'edit' ? $t('step1.buttons.updateBank') : $t('step1.buttons.continue') }}
             <arrow-right-outlined />
           </a-button>
         </a-col>
@@ -179,6 +163,9 @@ import {
   DownOutlined
 } from '@ant-design/icons-vue'
 import { useBankStore } from '../../stores/bank'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const props = defineProps({
   initialData: {
@@ -300,15 +287,15 @@ onMounted(async () => {
   }
 })
 
-function handleNext() {
+async function handleNext() {
   if (!formState.value.bankCode) {
-    message.error('Please select a bank')
+    message.error(t('step1.form.bankSelect.requiredMessage'))
     return
   }
   
   const selectedBank = bankList.value.find(bank => bank.code === formState.value.bankCode)
   if (!selectedBank) {
-    message.error('Please select a valid bank')
+    message.error(t('step1.form.bankSelect.requiredMessage'))
     return
   }
   
@@ -323,7 +310,7 @@ function handleNext() {
 
 function handleCancel() {
   if (props.mode === 'edit' && formState.value.bankCode !== props.initialData?.BANK_CODE) {
-    if (confirm('You have unsaved changes. Are you sure you want to discard them?')) {
+    if (confirm(t('transfer.create.messages.confirmation.cancel'))) {
       emit('cancel')
     }
   } else {
@@ -377,9 +364,9 @@ function handleCancel() {
 }
 
 .page-title {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: #052272;
   margin: 0 0 6px 0;
   letter-spacing: -0.3px;
 }

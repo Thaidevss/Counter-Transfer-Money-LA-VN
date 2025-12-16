@@ -356,82 +356,125 @@ const loadStepData = (step, data) => {
 }
 
 // 🔥 APPROVE LEVEL 1
-  const approveLevel1 = async (transactionRef) => {
-    try {
-      loading.value = true
-      error.value = null
+const approveLevel1 = async (transactionRef) => {
+  try {
+    loading.value = true
+    error.value = null
 
-      console.log('🟢 Store: Approving Level 1 for:', transactionRef)
+    console.log('🟢 Store: Approving Level 1 for:', transactionRef)
 
-      // เรียก API จริง
-      const response = await transferService.approveLevel1(transactionRef)
+    // เรียก API จริง
+    const response = await transferService.approveLevel1(transactionRef)
 
-      // อัพเดทสถานะใน local store
-      const index = transfers.value.findIndex(t => 
-        t.TRANSACTION_REF === transactionRef || 
-        t.transaction_ref === transactionRef
-      )
-      
-      if (index !== -1) {
-        transfers.value[index] = {
-          ...transfers.value[index],
-          status: 'authorized_level1',
-          AUTHORIZED_LEVEL1_BY: transferService.getCurrentUser(),
-          AUTHORIZED_LEVEL1_AT: new Date().toISOString(),
-          UPDATED_AT: new Date().toISOString()
-        }
-        console.log('✅ Store: Updated transfer status to authorized_level1')
+    // อัพเดทสถานะใน local store
+    const index = transfers.value.findIndex(t => 
+      t.TRANSACTION_REF === transactionRef || 
+      t.transaction_ref === transactionRef
+    )
+    
+    if (index !== -1) {
+      transfers.value[index] = {
+        ...transfers.value[index],
+        status: 'authorized_level1',
+        AUTHORIZED_LEVEL1_BY: transferService.getCurrentUser(),
+        AUTHORIZED_LEVEL1_AT: new Date().toISOString(),
+        UPDATED_AT: new Date().toISOString()
       }
-
-      return response
-
-    } catch (err) {
-      error.value = err.message
-      console.error('❌ Store: Approve Level 1 failed:', err)
-      throw new Error('Failed to approve transfer: ' + err.message)
-    } finally {
-      loading.value = false
+      console.log('✅ Store: Updated transfer status to authorized_level1')
     }
+
+    return response
+
+  } catch (err) {
+    error.value = err.message
+    console.error('❌ Store: Approve Level 1 failed:', err)
+    
+    // แทนที่จะสร้าง Error ใหม่ ให้ส่ง error เดิมไป
+    // หรือเพิ่มข้อมูล API response เข้าไปใน error
+    
+    if (err.apiResponse) {
+      // ถ้า error มี apiResponse property
+      throw err;
+    } else if (err.response?.data) {
+      // สร้าง error ใหม่ที่มีข้อมูล API response
+      const apiError = new Error(err.message);
+      apiError.apiResponse = err.response.data;
+      throw apiError;
+    } else {
+      // ส่ง error เดิมไป
+      throw err;
+    }
+  } finally {
+    loading.value = false
   }
+}
 
-  // 🔥 APPROVE LEVEL 2
-  const approveLevel2 = async (transactionRef) => {
-    try {
-      loading.value = true
-      error.value = null
+// 🔥 APPROVE LEVEL 2
+const approveLevel2 = async (transactionRef) => {
+  try {
+    loading.value = true
+    error.value = null
 
-      console.log('🟢 Store: Approving Level 2 for:', transactionRef)
+    console.log('🟢 Store: Approving Level 2 for:', transactionRef)
 
-      // เรียก API จริง
-      const response = await transferService.approveLevel2(transactionRef)
+    // เรียก API จริง
+    const response = await transferService.approveLevel2(transactionRef)
 
-      // อัพเดทสถานะใน local store
-      const index = transfers.value.findIndex(t => 
-        t.TRANSACTION_REF === transactionRef || 
-        t.transaction_ref === transactionRef
-      )
-      
-      if (index !== -1) {
-        transfers.value[index] = {
-          ...transfers.value[index],
-          status: 'authorized_level2',
-          AUTHORIZED_LEVEL2_BY: transferService.getCurrentUser(),
-          AUTHORIZED_LEVEL2_AT: new Date().toISOString(),
-          UPDATED_AT: new Date().toISOString()
-        }
-        console.log('✅ Store: Updated transfer status to authorized_level2')
+    // อัพเดทสถานะใน local store
+    const index = transfers.value.findIndex(t => 
+      t.TRANSACTION_REF === transactionRef || 
+      t.transaction_ref === transactionRef
+    )
+    
+    if (index !== -1) {
+      transfers.value[index] = {
+        ...transfers.value[index],
+        status: 'authorized_level2',
+        AUTHORIZED_LEVEL2_BY: transferService.getCurrentUser(),
+        AUTHORIZED_LEVEL2_AT: new Date().toISOString(),
+        UPDATED_AT: new Date().toISOString()
       }
-
-      return response
-
-    } catch (err) {
-      error.value = err.message
-      console.error('❌ Store: Approve Level 2 failed:', err)
-      throw new Error('Failed to approve transfer: ' + err.message)
-    } finally {
-      loading.value = false
+      console.log('✅ Store: Updated transfer status to authorized_level2')
     }
+
+    return response
+
+  } catch (err) {
+    error.value = err.message
+    console.error('❌ Store: Approve Level 2 failed:', err)
+    
+    // ตรวจสอบว่า error มีข้อมูล API response หรือไม่
+    console.log('🔍 Store: Error object properties:', Object.keys(err))
+    console.log('🔍 Store: err.apiResponse:', err.apiResponse)
+    console.log('🔍 Store: err.response?.data:', err.response?.data)
+    
+    // ถ้า error มีข้อมูล API response ให้ส่งไปด้วย
+    if (err.apiResponse) {
+      console.log('✅ Store: Found apiResponse in error:', err.apiResponse)
+      throw err; // ส่ง error เดิมไปเลย
+    } 
+    // หรือถ้ามี response.data
+    else if (err.response?.data) {
+      console.log('✅ Store: Found response.data in error:', err.response.data)
+      const apiError = new Error(err.message);
+      apiError.apiResponse = err.response.data;
+      throw apiError;
+    }
+    // หรือถ้ามี data property โดยตรง
+    else if (err.data) {
+      console.log('✅ Store: Found data property in error:', err.data)
+      const apiError = new Error(err.message);
+      apiError.apiResponse = err.data;
+      throw apiError;
+    }
+    // ส่ง error เดิม
+    else {
+      throw err;
+    }
+  } finally {
+    loading.value = false
   }
+}
 
   const rejectTransfer = async (transactionRef, reason) => {
     try {

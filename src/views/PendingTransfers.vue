@@ -16,7 +16,7 @@
     <TransferTable 
       :data="transfers"
       :loading="loading"
-      status="pending"
+      status="PENDING"
       @edit="handleEditTransfer"
       @refresh="loadTransfers"
     />

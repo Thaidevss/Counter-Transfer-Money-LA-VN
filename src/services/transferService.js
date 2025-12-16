@@ -201,70 +201,103 @@ async deleteTransfer(id) {
   },
 
   
-  // 🔥 APPROVE LEVEL 1
-  async approveLevel1(transactionRef) {
-    try {
-      console.log('🟢 Approving Level 1 for:', transactionRef);
-      
-      const requestBody = {
-        transaction_ref: transactionRef,
-        authorized_by: this.getCurrentUser()
-      };
+ // 🔥 APPROVE LEVEL 1
+async approveLevel1(transactionRef) {
+  try {
+    console.log('🟢 Approving Level 1 for:', transactionRef);
+    
+    const requestBody = {
+      transaction_ref: transactionRef,
+      authorized_by: this.getCurrentUser()
+    };
 
-      console.log('📤 Sending approve L1 request:', requestBody);
+    console.log('📤 Sending approve L1 request:', requestBody);
 
-      const response = await api.post("/transfer/authorize/level1", requestBody);
+    const response = await api.post("/transfer/authorize/level1", requestBody);
+    
+    console.log('✅ Approve Level 1 success:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error("❌ Approve Level 1 failed:", {
+      status: error.response?.status,
+      data: error.response?.data,
+      message: error.message
+    });
+    
+    // เก็บข้อมูล API response
+    const apiErrorData = error.response?.data;
+    
+    if (apiErrorData) {
+      console.log('🔴 API Error Data:', apiErrorData);
       
-      console.log('✅ Approve Level 1 success:', response.data);
-      return response.data;
-    } catch (error) {
-      console.error("❌ Approve Level 1 failed:", {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
+      // สร้าง Error object ที่มีข้อมูลครบ
+      const apiError = new Error(apiErrorData.message || 'BAD REQUEST');
+      
+      // เพิ่มข้อมูลจาก API response ลงใน error object
+      Object.assign(apiError, {
+        apiResponse: apiErrorData,
+        statusCode: apiErrorData.statusCode,
+        errorCode: apiErrorData.error,
+        responseData: apiErrorData.data,
+        originalError: error // เก็บ error เดิมไว้ด้วย
       });
       
-      let errorMessage = `Failed to approve transfer ${transactionRef}`;
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-      throw new Error(errorMessage);
+      throw apiError;
     }
-  },
+    
+    // ถ้าไม่มี API response data
+    throw error;
+  }
+},
 
-  // 🔥 APPROVE LEVEL 2
-  async approveLevel2(transactionRef) {
-    try {
-      console.log('🟢 Approving Level 2 for:', transactionRef);
+// 🔥 APPROVE LEVEL 2
+async approveLevel2(transactionRef) {
+  try {
+    console.log('🟢 Approving Level 2 for:', transactionRef);
+    
+    const requestBody = {
+      transaction_ref: transactionRef,
+      authorized_by: this.getCurrentUser()
+    };
+
+    console.log('📤 Sending approve L2 request:', requestBody);
+
+    const response = await api.post("/transfer/authorize/level2", requestBody);
+    
+    console.log('✅ Approve Level 2 success:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error("❌ Approve Level 2 failed:", {
+      status: error.response?.status,
+      data: error.response?.data,
+      message: error.message
+    });
+    
+    // เก็บข้อมูล API response
+    const apiErrorData = error.response?.data;
+    
+    if (apiErrorData) {
+      console.log('🔴 API Error Data:', apiErrorData);
       
-      const requestBody = {
-        transaction_ref: transactionRef,
-        authorized_by: this.getCurrentUser()
-      };
-
-      console.log('request body auth2', requestBody);
+      // สร้าง Error object ที่มีข้อมูลครบ
+      const apiError = new Error(apiErrorData.message || 'BAD REQUEST');
       
-
-      console.log('📤 Sending approve L2 request:', requestBody);
-
-      const response = await api.post("/transfer/authorize/level2", requestBody);
-      
-      console.log('✅ Approve Level 2 success:', response.data);
-      return response.data;
-    } catch (error) {
-      console.error("❌ Approve Level 2 failed:", {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
+      // เพิ่มข้อมูลจาก API response ลงใน error object
+      Object.assign(apiError, {
+        apiResponse: apiErrorData,
+        statusCode: apiErrorData.statusCode,
+        errorCode: apiErrorData.error,
+        responseData: apiErrorData.data,
+        originalError: error // เก็บ error เดิมไว้ด้วย
       });
       
-      let errorMessage = `Failed to approve transfer ${transactionRef}`;
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-      throw new Error(errorMessage);
+      throw apiError;
     }
-  },
+    
+    // ถ้าไม่มี API response data
+    throw error;
+  }
+},
 
   getCurrentUser() {
     try {

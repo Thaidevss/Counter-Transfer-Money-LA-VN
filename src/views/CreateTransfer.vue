@@ -14,8 +14,8 @@
             <bank-outlined class="header-icon" />
           </div>
           <div class="header-text">
-            <h1>International Money Transfer</h1>
-            <p class="subtitle">Secure cross-border payment to Vietnam</p>
+            <h2>{{ $t('transfer.create.cardTitle') }}</h2>
+            <p class="subtitle">{{ $t('transfer.create.cardSubtitle') }}</p>
           </div>
         </div>
       </template>
@@ -47,8 +47,8 @@
               </div>
             </div>
             <div class="step-info">
-              <div class="step-title">{{ step.title }}</div>
-              <div class="step-description">{{ step.description }}</div>
+              <div class="step-title">{{ $t(step.titleKey) }}</div>
+              <div class="step-description">{{ $t(step.descriptionKey) }}</div>
             </div>
           </div>
         </div>
@@ -58,8 +58,8 @@
         <!-- Step 1: Bank Selection -->
         <div v-show="currentStep === 0" class="step-panel">
           <div class="panel-header">
-            <h2>Select Destination Bank</h2>
-            <p>Choose the recipient's bank in Vietnam</p>
+            <h2>{{ $t('transfer.create.panels.step1.title') }}</h2>
+            <p>{{ $t('transfer.create.panels.step1.subtitle') }}</p>
           </div>
           <Step1BankSelection 
             @next="handleBankSelected" 
@@ -70,8 +70,8 @@
         <!-- Step 2: Account Verification -->
         <div v-show="currentStep === 1" class="step-panel">
           <div class="panel-header">
-            <h2>Verify Recipient Account</h2>
-            <p>Confirm the recipient's banking details</p>
+            <h2>{{ $t('transfer.create.panels.step2.title') }}</h2>
+            <p>{{ $t('transfer.create.panels.step2.subtitle') }}</p>
           </div>
           <Step2AccountVerification 
             @next="handleAccountVerified" 
@@ -82,8 +82,8 @@
         <!-- Step 3: Transfer Details -->
         <div v-show="currentStep === 2" class="step-panel">
           <div class="panel-header">
-            <h2>Enter Transfer Information</h2>
-            <p>Specify amount and transaction details</p>
+            <h2>{{ $t('transfer.create.panels.step3.title') }}</h2>
+            <p>{{ $t('transfer.create.panels.step3.subtitle') }}</p>
           </div>
           <Step3TransferForm 
             @submit="handleSubmit" 
@@ -94,8 +94,8 @@
         <!-- Step 4: Summary -->
         <div v-show="currentStep === 3" class="step-panel">
           <div class="panel-header">
-            <h2>Review & Confirm</h2>
-            <p>Please verify all details before submission</p>
+            <h2>{{ $t('transfer.create.panels.step4.title') }}</h2>
+            <p>{{ $t('transfer.create.panels.step4.subtitle') }}</p>
           </div>
           <TransferSummary 
             @confirm="handleConfirm" 
@@ -111,15 +111,16 @@
         <safety-outlined />
       </div>
       <div class="notice-content">
-        <strong>Secure Transaction</strong>
-        <span>All transfers are encrypted and monitored for your protection</span>
+        <strong>{{ $t('transfer.create.security.notice.title') }}</strong>
+        <span>{{ $t('transfer.create.security.notice.message') }}</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { 
@@ -137,8 +138,27 @@ import Step2AccountVerification from '../components/transfer/Step2AccountVerific
 import Step3TransferForm from '../components/transfer/Step3TransferForm.vue'
 import TransferSummary from '../components/transfer/TransferSummary.vue'
 
+// ใช้งาน Vue I18n
+const { t, locale } = useI18n()
 const router = useRouter()
 const transferStore = useTransferStore()
+
+// ตัวแปรสำหรับเปลี่ยนภาษา
+const currentLocale = ref(locale.value)
+
+// ฟังก์ชันเปลี่ยนภาษา
+const changeLanguage = (lang) => {
+  locale.value = lang
+  // บันทึกการตั้งค่าใน localStorage
+  localStorage.setItem('preferred-language', lang)
+}
+
+// อ่านค่าภาษาจาก localStorage เมื่อเริ่มต้น
+const savedLang = localStorage.getItem('preferred-language')
+if (savedLang) {
+  locale.value = savedLang
+  currentLocale.value = savedLang
+}
 
 const currentStep = computed({
   get: () => transferStore.currentStep,
@@ -149,28 +169,29 @@ const progressPercentage = computed(() => {
   return ((currentStep.value + 1) / steps.length) * 100
 })
 
-const steps = [
+// ใช้ computed เพื่อให้อัปเดตตามภาษา
+const steps = computed(() => [
   { 
-    title: 'Select Bank', 
-    description: 'Choose destination bank',
+    titleKey: 'transfer.create.steps.bankSelection.title',
+    descriptionKey: 'transfer.create.steps.bankSelection.description',
     icon: BankFilled
   },
   { 
-    title: 'Verify Account', 
-    description: 'Check recipient details',
+    titleKey: 'transfer.create.steps.accountVerification.title',
+    descriptionKey: 'transfer.create.steps.accountVerification.description',
     icon: SafetyCertificateFilled
   },
   { 
-    title: 'Transfer Details', 
-    description: 'Enter amount & info',
+    titleKey: 'transfer.create.steps.transferDetails.title',
+    descriptionKey: 'transfer.create.steps.transferDetails.description',
     icon: DollarCircleFilled
   },
   { 
-    title: 'Review', 
-    description: 'Confirm transaction',
+    titleKey: 'transfer.create.steps.review.title',
+    descriptionKey: 'transfer.create.steps.review.description',
     icon: FileDoneOutlined
   }
-]
+])
 
 function handleBankSelected(bankData) {
   transferStore.saveStep1({
@@ -185,7 +206,6 @@ function handleAccountVerified(accountData) {
   transferStore.saveStep2({
     ACCOUNT_NO: accountData.accountNo,
     ACCOUNT_NAME: accountData.accountName,
-    // ACCOUNT_CURRENCY: "VND",
     ACCOUNT_CURRENCY: accountData.currency,
     BENEFICIARY_ADDRESS: accountData.address || '',
     BENEFICIARY_IDENTITY_TYPE: accountData.idType || '',
@@ -193,7 +213,7 @@ function handleAccountVerified(accountData) {
     BENEFICIARY_CONTACT_NUMBER: accountData.phone || ''
   })
 
-   transferStore.saveStep3({
+  transferStore.saveStep3({
     PAYOUT_CURRENCY: accountData.currency
   })
 
@@ -210,9 +230,8 @@ function handleSubmit(formData) {
 
 async function handleConfirm() {
   try {
-    // const username = 'TELLER'
-   const user = JSON.parse(localStorage.getItem('user')) || {}
-   const username = `${user.EMPNAME || 'TELLER'}${user.BRN_CODE ? ' (' + user.BRN_CODE + ')' : ''}`
+    const user = JSON.parse(localStorage.getItem('user')) || {}
+    const username = `${user.EMPNAME || 'TELLER'}${user.BRN_CODE ? ' (' + user.BRN_CODE + ')' : ''}`
 
     const finalPayload = {
       ...transferStore.step1,
@@ -227,27 +246,31 @@ async function handleConfirm() {
     console.log(JSON.stringify(finalPayload, null, 2))
 
     await transferStore.createTransfer(finalPayload)
-    message.success('Transfer created successfully and pending approval')
+    message.success(t('transfer.create.messages.success.created'))
     router.push('/transfer/pending')
   } catch (error) {
-    message.error('Failed to create transfer: ' + error.message)
+    message.error(t('transfer.create.messages.error.createFailed', { message: error.message }))
   }
 }
 
 function handleCancel() {
-  transferStore.resetDraft()
-  router.push('/')
+  // ถามยืนยันก่อนยกเลิก
+  const confirmed = confirm(t('transfer.create.messages.confirmation.cancel'))
+  if (confirmed) {
+    transferStore.resetDraft()
+    router.push('/')
+  }
 }
 </script>
 
 <style scoped>
 .create-transfer-container {
   padding: 0;
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
   max-height: 100vh;
   overflow-y: auto;
-  background: linear-gradient(135deg, #f8f9fd 0%, #e8ecf7 100%);
+  position: relative;
 }
 
 /* Progress Bar */
@@ -327,9 +350,9 @@ function handleCancel() {
   color: white;
 }
 
-.header-text h1 {
+.header-text h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   color: #0A146E;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -518,7 +541,7 @@ function handleCancel() {
 
 .panel-header h2 {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: #0A146E;
   letter-spacing: -0.2px;
@@ -586,6 +609,19 @@ function handleCancel() {
   color: #047857;
 }
 
+/* Language Switcher */
+.language-switcher {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: white;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e7eb;
+}
+
 /* Responsive Design */
 @media (max-width: 1024px) {
   .transfer-card {
@@ -626,7 +662,7 @@ function handleCancel() {
     font-size: 20px;
   }
   
-  .header-text h1 {
+  .header-text h2 {
     font-size: 18px;
   }
   
@@ -714,6 +750,11 @@ function handleCancel() {
     height: 32px;
     font-size: 16px;
   }
+  
+  .language-switcher {
+    bottom: 16px;
+    right: 16px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -722,7 +763,7 @@ function handleCancel() {
     border-radius: 10px;
   }
   
-  .header-text h1 {
+  .header-text h2 {
     font-size: 16px;
   }
   
@@ -733,6 +774,11 @@ function handleCancel() {
   
   .step-icon {
     font-size: 16px;
+  }
+  
+  .language-switcher {
+    bottom: 12px;
+    right: 12px;
   }
 }
 </style>

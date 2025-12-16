@@ -1,0 +1,549 @@
+{
+  "transfer": {
+    "create": {
+      "cardTitle": "INTERNATIONAL MONEY TRANSFER",
+      "cardSubtitle": "Secure cross-border payment to Vietnam",
+      
+      "steps": {
+        "bankSelection": {
+          "title": "SELECT BANK",
+          "description": "Choose destination bank"
+        },
+        "accountVerification": {
+          "title": "VERIFY ACCOUNT",
+          "description": "Check recipient details"
+        },
+        "transferDetails": {
+          "title": "TRANSFER DETAILS",
+          "description": "Enter amount & info"
+        },
+        "review": {
+          "title": "REVIEW TRANSFER",
+          "description": "Confirm transaction"
+        }
+      },
+      
+      "panels": {
+        "step1": {
+          "title": "SELECT DESTINATION BANK",
+          "subtitle": "Choose the recipient's bank in Vietnam"
+        },
+        "step2": {
+          "title": "VERIFY RECIPIENT ACCOUNT",
+          "subtitle": "Confirm the recipient's banking details"
+        },
+        "step3": {
+          "title": "ENTER TRANSFER INFORMATION",
+          "subtitle": "Specify amount and transaction details"
+        },
+        "step4": {
+          "title": "REVIEW & CONFIRM",
+          "subtitle": "Please verify all details before submission"
+        }
+      },
+      
+      "security": {
+        "notice": {
+          "title": "Secure Transaction",
+          "message": "All transfers are encrypted and monitored for your protection"
+        }
+      },
+      
+      "messages": {
+        "success": {
+          "created": "Transfer created successfully and pending approval"
+        },
+        "error": {
+          "createFailed": "Failed to create transfer: {message}"
+        },
+        "confirmation": {
+          "cancel": "Are you sure you want to cancel? All unsaved data will be lost."
+        }
+      }
+    }
+  },
+
+  "step1": {
+    "title": "Select Destination Bank",
+    "pageTitle": {
+      "create": "CHOOSE DESTINATION BANK",
+      "edit": "EDIT DESTINATION BANK"
+    },
+    "pageSubtitle": {
+      "create": "Select the recipient's bank in Vietnam to continue with verification",
+      "edit": "Update the recipient's bank in Vietnam"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Editing Bank Selection",
+        "description": "Changing the bank will require re-verification of recipient account details."
+      },
+      "error": {
+        "tryAgain": "Try Again"
+      }
+    },
+    
+    "form": {
+      "bankSelect": {
+        "label": "Destination Bank",
+        "placeholder": "Search and select bank...",
+        "requiredMessage": "Please select destination bank"
+      }
+    },
+    
+    "labels": {
+      "currentSelection": "Current Selection:",
+      "loading": "Loading available banks...",
+      "noData": "No banks available at the moment"
+    },
+    
+    "buttons": {
+      "cancel": "Cancel",
+      "discardChanges": "Discard Changes",
+      "continue": "Continue to Verify",
+      "updateBank": "Update Bank"
+    },
+    
+    "states": {
+      "loading": "Loading...",
+      "noBanks": "No banks found",
+      "noData": "No data found"
+    }
+  },
+
+  "step2": {
+    "title": "Verify Account",
+    "pageTitle": {
+      "create": "VERIFY RECIPIENT ACCOUNT",
+      "edit": "EDIT RECIPIENT ACCOUNT"
+    },
+    "pageSubtitle": {
+      "create": "Enter the beneficiary's account number to verify account details",
+      "edit": "Update beneficiary account details"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Editing Account Details",
+        "description": "Updating account details will require re-verification."
+      },
+      "info": {
+        "message": "Account Verification Required",
+        "description": "Please verify the recipient's account details before proceeding with the transfer"
+      },
+      "error": {
+        "description": "Please check:",
+        "checks": [
+          "Account number format and length",
+          "Bank code compatibility",
+          "Network connectivity"
+        ],
+        "retry": "Try with different account"
+      }
+    },
+    
+    "form": {
+      "accountNumber": {
+        "label": "Beneficiary Account Number",
+        "placeholder": "Enter recipient account number (letters and numbers only)",
+        "hint": "Account number may contain both letters and numbers"
+      }
+    },
+    
+    "validation": {
+      "required": "Please enter account number",
+      "min": "Account number must be at least {min} characters",
+      "max": "Account number must not exceed {max} characters",
+      "pattern": "Account number can only contain letters and numbers"
+    },
+    
+    "bankInfo": {
+      "title": "Selected Bank"
+    },
+    
+    "currentAccount": {
+      "label": "Current Account:",
+      "accountNumber": "Account Number:",
+      "accountName": "Account Name:"
+    },
+    
+    "buttons": {
+      "verify": {
+        "create": "Verify Account",
+        "edit": "Verify Updated Account",
+        "verifying": "Verifying Account..."
+      },
+      "back": "Back to {type}",
+      "continue": {
+        "create": "Continue to Transfer",
+        "edit": "Update & Continue"
+      },
+      "editAgain": "Edit Account Again",
+      "differentAccount": "Verify Different Account"
+    },
+    
+    "verification": {
+      "secure": "Account verification is secure and encrypted",
+      "success": {
+        "create": "ACCOUNT VERIFIED SUCCESSFULLY",
+        "edit": "ACCOUNT UPDATED SUCCESSFULLY",
+        "description": {
+          "create": "Account details have been verified and are ready for transfer",
+          "edit": "Updated account details have been verified"
+        }
+      },
+      "details": {
+        "accountNumber": "Account Number",
+        "accountName": "Account Name",
+        "currency": "Currency",
+        "bank": "Bank",
+        "bankCode": "Bank Code",
+        "status": "Status"
+      },
+      "status": {
+        "verified": "Verified"
+      }
+    },
+    
+    "labels": {
+      "updated": "Updated",
+      "charCount": "{current}/20"
+    }
+  },
+
+  "step3": {
+    "title": "Transfer Details",
+    "pageTitle": {
+      "create": "ENTER TRANSFER INFORMATION",
+      "edit": "EDIT TRANSFER INFORMATION"
+    },
+    "pageSubtitle": {
+      "create": "Complete sender details and transfer amount",
+      "edit": "Update sender details and transfer amount"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Editing Transfer Details",
+        "description": "You are updating transfer information. Changes will require re-approval."
+      }
+    },
+    
+    "sections": {
+      "senderInfo": {
+        "title": "Sender Information",
+        "fields": {
+          "fullName": {
+            "label": "Full Name",
+            "placeholder": "Enter sender full name"
+          },
+          "nationality": {
+            "label": "Nationality",
+            "placeholder": "Select nationality"
+          },
+          "idType": {
+            "label": "ID Type",
+            "placeholder": "Select ID type"
+          },
+          "idNumber": {
+            "label": "ID Number",
+            "placeholder": "Enter ID number"
+          },
+          "dateOfBirth": {
+            "label": "Date of Birth",
+            "placeholder": "DOB"
+          },
+          "senderNo": {
+            "label": "Sender No",
+            "placeholder": "Sender No"
+          },
+          "address": {
+            "label": "Address",
+            "placeholder": "Sender address"
+          }
+        }
+      },
+      
+      "transferAmount": {
+        "title": "Transfer Amount",
+        "fields": {
+          "sendAmount": {
+            "label": "Send Amount",
+            "placeholder": "0.00"
+          },
+          "payoutAmount": {
+            "label": "Payout Amount",
+            "placeholder": "0"
+          },
+          "exchangeRate": {
+            "label": "Exchange Rate",
+            "placeholder": "0.0000",
+            "info": "1 {currency} = {rate} VND"
+          },
+          "serviceCharge": {
+            "label": "Service Charge",
+            "placeholder": "0.00"
+          }
+        }
+      },
+      
+      "additionalInfo": {
+        "title": "Additional Information",
+        "fields": {
+          "purpose": {
+            "label": "Purpose",
+            "placeholder": "Family support, Investment, Education fee"
+          },
+          "serviceType": {
+            "label": "Service Type",
+            "placeholder": "Select service"
+          },
+          "remarks": {
+            "label": "Remarks",
+            "placeholder": "Additional remarks (optional)"
+          }
+        }
+      }
+    },
+    
+    "validation": {
+      "required": {
+        "sendAmount": "Please enter amount",
+        "exchangeRate": "Please enter exchange rate",
+        "senderName": "Please enter sender name",
+        "dob": "Date of birth is required"
+      },
+      "valid": {
+        "sendAmount": "Please enter a valid send amount",
+        "exchangeRate": "Please enter a valid exchange rate"
+      }
+    },
+    
+    "currencies": {
+      "LAK": "Lao Kip",
+      "VND": "Vietnamese Dong", 
+      "USD": "US Dollar",
+      "EUR": "Euro",
+      "THB": "Thai Baht",
+      "CNY": "Chinese Yuan"
+    },
+    
+    "nationalities": {
+      "VN": "Vietnamese",
+      "LA": "Lao"
+    },
+    
+    "idTypes": {
+      "ID": "ID Card",
+      "PP": "Passport"
+    },
+    
+    "serviceTypes": {
+      "1": "Cash Pick-up",
+      "2": "Bank Deposit to BIDV",
+      "3": "Bank deposit to Other Banks",
+      "4": "Mobile Wallet",
+      "5": "Home Delivery",
+      "6": "Send money"
+    },
+    
+    "buttons": {
+      "back": "Back to {type}",
+      "submit": {
+        "create": "Review Transfer",
+        "edit": "Update & Review"
+      }
+    }
+  },
+
+  "step4": {
+    "title": "Review & Confirm",
+    "pageTitle": {
+      "create": "Review Transfer Details",
+      "edit": "Review Transfer Changes"
+    },
+    "pageSubtitle": {
+      "create": "Please verify all information carefully before submitting",
+      "edit": "Please verify all updated information before submitting"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Editing Transfer",
+        "description": "You are about to update this transfer. All changes will require re-approval."
+      }
+    },
+    
+    "amountSummary": {
+      "youSend": "You Send",
+      "recipientGets": "Recipient Gets",
+      "serviceCharge": "Service Charge:",
+      "exchangeRate": "1 {currency} = {rate} VND",
+      "was": "Was:"
+    },
+    
+    "sections": {
+      "sender": "Sender",
+      "recipient": "Recipient",
+      "transactionDetails": "Transaction Details",
+      "summaryOfChanges": "Summary of Changes"
+    },
+    
+    "labels": {
+      "updated": "Updated",
+      "name": "Name",
+      "id": "ID",
+      "phone": "Phone",
+      "nationality": "Nationality",
+      "accountName": "Account Name",
+      "accountNumber": "Account Number",
+      "bank": "Bank",
+      "bankCode": "Bank Code",
+      "serviceType": "Service Type",
+      "purpose": "Purpose",
+      "currency": "Currency",
+      "remarks": "Remarks"
+    },
+    
+    "changes": {
+      "sender": "Sender information updated",
+      "recipient": "Recipient details updated",
+      "amount": "Transfer amount modified",
+      "transaction": "Transaction details changed"
+    },
+    
+    "buttons": {
+      "back": "Back to {type}",
+      "confirm": {
+        "create": "Confirm Transfer",
+        "edit": "Confirm Changes"
+      }
+    },
+    
+    "status": {
+      "original": "Original",
+      "was": "Was:"
+    }
+  },
+
+  "form": {
+    "placeholders": {
+      "select": "Select...",
+      "enter": "Enter...",
+      "search": "Search..."
+    },
+    "validation": {
+      "required": "{field} is required"
+    }
+  },
+
+  "common": {
+    "actions": {
+      "back": "Back",
+      "next": "Next",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "update": "Update",
+      "edit": "Edit",
+      "save": "Save"
+    },
+    "status": {
+      "verified": "Verified",
+      "updated": "Updated",
+      "changed": "Changed"
+    },
+    "labels": {
+      "current": "Current",
+      "original": "Original",
+      "was": "Was:",
+      "n_a": "N/A"
+    }
+  },
+  "app": {
+    "title": "Counter Transfer Money System",
+    "bankName": "Lao Viet Bank",
+    "footer": "© 2025 LAO VIET BANK. ALL RIGHTS RESERVED.",
+    
+    "header": {
+      "title": "COUNTER TRANSFER MONEY",
+      "role": "TELLER",
+      "branch": "VIENTIANE BRANCH"
+    },
+    
+    "menu": {
+      "dashboard": "DASHBOARD",
+      "newTransfer": "NEW TRANSFER",
+      "myTransfer": "MY TRANSFERS",
+      "pending": "PENDING",
+      "authorized": "AUTHORIZED",
+      "rejected": "REJECTED",
+      "deleted": "DELETED",
+      "authorize": "AUTHORIZE TRANSFER",
+      "authorization_level1": "AUTHORIZATION DEPARTMENT",
+      "authorized_level1": "AUTHORIZED DEPARTMENT",
+      "authorization_level2": "AUTHORIZATION",
+      "authorized_level2": "AUTHORIZED",
+      "transactions": "TRANSACTIONS",
+      "reports": "REPORTS",
+      "profile": "PROFILE",
+      "settings": "SETTINGS",
+      "logout": "LOGOUT"
+    },
+    
+    "language": {
+      "en": {
+        "code": "EN",
+        "name": "ENGLISH",
+        "flag": "🇺🇸"
+      },
+      "vn": {
+        "code": "VI",
+        "name": "TIẾNG VIỆT",
+        "flag": "🇻🇳"
+      }
+    },
+    
+    "user": {
+      "profile": "Profile",
+      "logout": "Logout",
+      "settings": "Settings",
+      "online": "Online"
+    },
+    
+    "messages": {
+      "languageChanged": "Language changed to {language}",
+      "logoutSuccess": "Logged out successfully",
+      "comingSoon": "{feature} coming soon..."
+    },
+    
+    "navigation": {
+      "home": "Home",
+      "back": "Back",
+      "next": "Next",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    
+    "errors": {
+      "sessionExpired": "Your session has expired. Please login again.",
+      "unauthorized": "You are not authorized to access this page.",
+      "networkError": "Network error. Please check your connection."
+    },
+    
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    
+    "roles": {
+      "teller": "TELLER",
+      "checker": "CHECKER",
+      "admin": "ADMIN",
+      "supervisor": "SUPERVISOR"
+    }
+  }
+}

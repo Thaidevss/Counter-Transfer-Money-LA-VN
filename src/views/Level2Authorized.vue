@@ -49,7 +49,7 @@ const transfers = computed(() => {
   
   // กรองเฉพาะ transfers ที่มีสถานะเป็น success, failed, หรือ rejected
   const historyTransfers = transferStore.transfers.filter(transfer => 
-    transfer.status === 'authorized_level2' ||  transfer.status === 'failed'
+    transfer.status === 'authorized_level2' ||  transfer.status === 'failed' || transfer.status === 'success'
   )
   
   console.log('📋 History transfers:', historyTransfers)

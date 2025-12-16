@@ -7,7 +7,7 @@
         <span class="step-text">{{ getStepText() }}</span>
       </div>
       <h2 class="page-title">{{ getPageTitle() }}</h2>
-      <p class="page-subtitle">{{ getPageSubtitle() }}</p>
+      <!-- <p class="page-subtitle">{{ getPageSubtitle() }}</p> -->
     </div>
 
     <!-- Statistics Summary -->
@@ -212,8 +212,7 @@
 
               <!-- Delete Button -->
               <a-button
-                size="small"
-                danger
+                size="small"   
                 @click="handleDelete(record)"
                 class="action-btn delete-btn"
                 :disabled="isDeleteDisabled(record)"
@@ -265,7 +264,7 @@
               </a-button>
 
               <!-- Resubmit Button -->
-              <a-button
+              <!-- <a-button
                 size="small"
                 v-if="canResubmit(record)"
                 @click="handleResubmit(record)"
@@ -273,10 +272,10 @@
               >
                 <redo-outlined :class="{ 'spin-icon': record.status === 'pending' }" />
                 <span class="btn-text">Resubmit</span>
-              </a-button>
+              </a-button> -->
 
               <!-- Download Receipt Button -->
-              <a-button
+              <!-- <a-button
                 size="small"
                 v-if="canDownloadReceipt(record)"
                 @click="handleDownloadReceipt(record)"
@@ -284,7 +283,7 @@
               >
                 <download-outlined />
                 <span class="btn-text">Download</span>
-              </a-button>
+              </a-button> -->
             </div>
           </template>
 
@@ -359,6 +358,145 @@
         <p class="reject-warning">This action cannot be undone.</p>
       </div>
     </a-modal>
+    <!-- Error Modal -->
+    <a-modal
+      v-model:open="errorModalVisible"
+      :title="errorModalData.title"
+      width="500px"
+      :footer="null"
+      class="error-modal"
+    >
+      <div class="error-modal-content">
+        <div class="error-icon">
+          <close-circle-outlined />
+        </div>
+        
+        <div class="error-message">
+          <p class="error-title">{{ errorModalData.message }}</p>
+          <p class="error-code">Error Code: {{ errorModalData.details?.response_code || 'N/A' }}</p>
+          
+          <div v-if="errorModalData.details" class="error-details">
+            <a-collapse>
+              <a-collapse-panel key="1" header="View Details">
+                <div class="details-content">
+                  <div class="detail-item">
+                    <span class="detail-label">Transaction Ref:</span>
+                    <span class="detail-value">{{ errorModalData.transactionRef }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Response Code:</span>
+                    <span class="detail-value">{{ errorModalData.details.response_code }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Response Time:</span>
+                    <span class="detail-value">{{ formatDateTime(errorModalData.details.response_time) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Response ID:</span>
+                    <span class="detail-value">{{ errorModalData.details.response_id }}</span>
+                  </div>
+                  <div v-if="errorModalData.details.response_message" class="detail-item">
+                    <span class="detail-label">Message:</span>
+                    <span class="detail-value">{{ errorModalData.details.response_message }}</span>
+                  </div>
+                </div>
+              </a-collapse-panel>
+            </a-collapse>
+          </div>
+        </div>
+        
+        <div class="error-actions">
+          <a-button 
+            type="primary" 
+            @click="errorModalVisible = false"
+            class="close-error-btn"
+          >
+            Close
+          </a-button>
+        </div>
+      </div>
+    </a-modal>
+    <!-- Success Modal -->
+    <a-modal
+      v-model:open="successModalVisible"
+      :title="successModalData.title"
+      width="500px"
+      :footer="null"
+      class="success-modal"
+    >
+      <div class="success-modal-content">
+        <div class="success-icon">
+          <check-circle-outlined />
+        </div>
+        
+        <div class="success-message">
+          <p class="success-title">{{ successModalData.message }}</p>
+          <p class="success-code">Success Code: {{ successModalData.details?.response_code || '000' }}</p>
+          
+          <div v-if="successModalData.details || successModalData.bankResponse" class="success-details">
+            <a-collapse>
+              <a-collapse-panel key="1" header="Transaction Details">
+                <div class="details-content">
+                  <div class="detail-item">
+                    <span class="detail-label">Transaction Ref:</span>
+                    <span class="detail-value">{{ successModalData.transactionRef }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Response Code:</span>
+                    <span class="detail-value">{{ successModalData.details?.response_code || successModalData.bankResponse?.response_code || '000' }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Response Time:</span>
+                    <span class="detail-value">{{ formatDateTime(successModalData.details?.response_time || successModalData.bankResponse?.response_time) }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Response ID:</span>
+                    <span class="detail-value">{{ successModalData.details?.response_id || successModalData.bankResponse?.response_id || 'N/A' }}</span>
+                  </div>
+                  <div v-if="successModalData.details?.response_message || successModalData.bankResponse?.response_message" class="detail-item">
+                    <span class="detail-label">Message:</span>
+                    <span class="detail-value">{{ successModalData.details?.response_message || successModalData.bankResponse?.response_message }}</span>
+                  </div>
+                  <div v-if="successModalData.details?.status" class="detail-item">
+                    <span class="detail-label">Status:</span>
+                    <a-tag color="green" class="status-tag">{{ successModalData.details.status }}</a-tag>
+                  </div>
+                  <div v-if="successModalData.details?.TRANSACTION_REF" class="detail-item">
+                    <span class="detail-label">Transaction Reference:</span>
+                    <span class="detail-value">{{ successModalData.details.TRANSACTION_REF }}</span>
+                  </div>
+                  <div v-if="successModalData.details?.current_step" class="detail-item">
+                    <span class="detail-label">Current Step:</span>
+                    <span class="detail-value">{{ successModalData.details.current_step }}</span>
+                  </div>
+                  <div v-if="successModalData.details?.authorized_by" class="detail-item">
+                    <span class="detail-label">Authorized By:</span>
+                    <span class="detail-value">{{ successModalData.details.authorized_by }}</span>
+                  </div>
+                </div>
+              </a-collapse-panel>
+            </a-collapse>
+          </div>
+        </div>
+        
+        <div class="success-actions">
+          <a-button 
+            type="primary" 
+            @click="closeSuccessModal"
+            class="close-success-btn"
+          >
+            Close
+          </a-button>
+          <a-button 
+            @click="refreshAfterSuccess"
+            class="refresh-success-btn"
+          >
+            <reload-outlined />
+            Refresh List
+          </a-button>
+        </div>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -398,7 +536,6 @@ import { exportTransfersToExcel } from '../../utils/excelExport'
 const transferStore = useTransferStore()
 const exportLoading = ref(false)
 
-// เปลี่ยนโครงสร้าง loading state เป็น Object แยกตามแถว
 const approveLoading = ref({
   level1: {},  // { 'TRANSACTION_REF': true/false }
   level2: {},  // { 'TRANSACTION_REF': true/false }
@@ -456,6 +593,24 @@ const pagination = ref({
   showQuickJumper: true,
   showTotal: (total, range) => 
     `Showing ${range[0]}-${range[1]} of ${total} transfers`
+})
+
+const errorModalVisible = ref(false)
+const errorModalData = ref({
+  title: '',
+  message: '',
+  details: null,
+  transactionRef: ''
+})
+const errorModalLoading = ref(false)
+
+const successModalVisible = ref(false)
+const successModalData = ref({
+  title: '',
+  message: '',
+  details: null,
+  transactionRef: '',
+  bankResponse: null
 })
 
 
@@ -618,9 +773,10 @@ function getStepNumber() {
 
 function getStepText() {
   const texts = {
-    'pending': 'Pending Approval',
-    'authorized_level1': 'Level 1 Approved',
-    'authorized_level2': 'Level 2 Approved',
+    'PENDING': 'Pending Transfers',
+    'AUTHORIZED': 'Authorized Transfers',
+    'REJECTED': 'Rejected Transfers',
+    'DELETED': 'Deleted Transfers',
     'processing': 'Processing',
     'success': 'Completed',
     'failed': 'Failed',
@@ -631,10 +787,10 @@ function getStepText() {
 
 function getPageTitle() {
   const titles = {
-    'pending': 'Pending Transfers',
-    'authorized_level1': 'Level 1 Authorized Transfers',
-    'authorized_level2': 'Level 2 Authorized Transfers',
-    'processing': 'Processing Transfers',
+    'PENDING': 'Review pending transfer requests',
+    'AUTHORIZED': 'Review authorized transfer',
+    'REJECTED': 'Review rejected transfer',
+    'DELETED': 'Review deleted transfer',
     'success': 'Completed Transfers',
     'failed': 'Failed Transfers',
     'rejected': 'Rejected Transfers'
@@ -642,18 +798,18 @@ function getPageTitle() {
   return titles[props.status] || 'Transfer Management'
 }
 
-function getPageSubtitle() {
-  const subtitles = {
-    'pending': 'Review and authorize pending transfer requests',
-    'authorized_level1': 'Transfers approved by Level 1 authority',
-    'authorized_level2': 'Transfers approved by Level 2 authority',
-    'processing': 'Transfers currently being processed',
-    'success': 'Successfully completed transfers',
-    'failed': 'Transfers that failed during processing',
-    'rejected': 'Transfers that were rejected during approval'
-  }
-  return subtitles[props.status] || 'Manage your transfer transactions'
-}
+// function getPageSubtitle() {
+//   const subtitles = {
+//     'PENDING': 'Review and authorize pending transfer requests',
+//     'AUTHORIZED': 'Transfers authorized',
+//     'authorized_level2': 'Transfers approved by Level 2 authority',
+//     'processing': 'Transfers currently being processed',
+//     'success': 'Successfully completed transfers',
+//     'failed': 'Transfers that failed during processing',
+//     'rejected': 'Transfers that were rejected during approval'
+//   }
+//   return subtitles[props.status] || 'Manage your transfer transactions'
+// }
 
 // Computed properties
 const showSummary = computed(() => props.data.length >= 0)
@@ -962,16 +1118,73 @@ async function handleApproveLevel1(record) {
     console.log('🟢 Approving Level 1:', record.TRANSACTION_REF)
     
     // เรียก API จริงผ่าน store
-    await transferStore.approveLevel1(record.TRANSACTION_REF)
+    const response = await transferStore.approveLevel1(record.TRANSACTION_REF)
     
-    message.success(`Transfer ${record.TRANSACTION_REF} approved successfully`)
+    console.log('✅ Approve Level 1 response:', response)
+    
+    // ตรวจสอบว่า response มี bank_response หรือไม่
+    if (response && (response.bank_response || response.data?.bank_response)) {
+      const bankResponse = response.bank_response || response.data?.bank_response
+      
+      // ตรวจสอบว่าเป็น success หรือไม่ (error code '000')
+      if (bankResponse.response_code === '000') {
+        // แสดง success modal
+        showSuccessModal(
+          'Approval Successful',
+          `Transfer ${record.TRANSACTION_REF} has been authorized successfully`,
+          response,
+          record.TRANSACTION_REF,
+          bankResponse
+        )
+      } else {
+        message.success(`Transfer ${record.TRANSACTION_REF} approved successfully`)
+      }
+    } else {
+      message.success(`Transfer ${record.TRANSACTION_REF} approved successfully`)
+    }
     
     // Emit event เพื่อแจ้ง parent component ให้ refresh ข้อมูล
     emit('refresh')
     
   } catch (error) {
     console.error('❌ Approve Level 1 failed:', error)
-    message.error(`Approve failed: ${error.message}`)
+    
+    // Debug ข้อมูล error object ทั้งหมด
+    console.log('🔴 [COMPONENT] Full error structure:')
+    
+    // ตรวจสอบ property ทุกอย่างใน error object
+    if (error) {
+      for (const key in error) {
+        console.log(`- error.${key}:`, error[key])
+      }
+    }
+    
+    // ตรวจสอบว่าเป็น custom error ที่เราสร้างหรือไม่
+    if (error.apiResponse) {
+      console.log('🔴 [COMPONENT] Found apiResponse in error:', error.apiResponse)
+      
+      // ส่ง error ที่มีข้อมูล API response ไปยัง modal
+      const customError = {
+        message: error.message,
+        data: error.apiResponse // ส่งทั้ง apiResponse
+      }
+      
+      showErrorModal(
+        'Approval Failed',
+        `Failed to approve transfer: ${record.TRANSACTION_REF}`,
+        customError,
+        record.TRANSACTION_REF
+      )
+    } else {
+      // กรณีปกติ
+      showErrorModal(
+        'Approval Failed',
+        `Failed to approve transfer: ${record.TRANSACTION_REF}`,
+        error,
+        record.TRANSACTION_REF
+      )
+    }
+    
   } finally {
     stopLoading(record, 'level1')
   }
@@ -983,18 +1196,200 @@ async function handleApproveLevel2(record) {
     console.log('🟢 Approving Level 2:', record.TRANSACTION_REF)
     
     // เรียก API จริงผ่าน store
-    await transferStore.approveLevel2(record.TRANSACTION_REF)
+    const response = await transferStore.approveLevel2(record.TRANSACTION_REF)
     
-    message.success(`Transfer ${record.TRANSACTION_REF} approved successfully`)
+    console.log('✅ Approve Level 2 response:', response)
+    
+    // ตรวจสอบว่า response มี bank_response หรือไม่
+    if (response && (response.bank_response || response.data?.bank_response)) {
+      const bankResponse = response.bank_response || response.data?.bank_response
+      
+      // ตรวจสอบว่าเป็น success หรือไม่ (error code '000')
+      if (bankResponse.response_code === '000') {
+        // แสดง success modal
+        showSuccessModal(
+          'Approval Successful',
+          `Transfer ${record.TRANSACTION_REF} has been approved successfully`,
+          response,
+          record.TRANSACTION_REF,
+          bankResponse
+        )
+      } else {
+        message.success(`Transfer ${record.TRANSACTION_REF} approved successfully`)
+      }
+    } else {
+      message.success(`Transfer ${record.TRANSACTION_REF} approved successfully`)
+    }
     
     // Emit event เพื่อแจ้ง parent component ให้ refresh ข้อมูล
     emit('refresh')
     
   } catch (error) {
     console.error('❌ Approve Level 2 failed:', error)
-    message.error(`Approve failed: ${error.message}`)
+    
+    // Debug ข้อมูล error object ทั้งหมด
+    console.log('🔴 [COMPONENT] Full error structure:')
+    
+    // ตรวจสอบ property ทุกอย่างใน error object
+    if (error) {
+      for (const key in error) {
+        console.log(`- error.${key}:`, error[key])
+      }
+    }
+    
+    // ตรวจสอบว่าเป็น custom error ที่เราสร้างหรือไม่
+    if (error.apiResponse) {
+      console.log('🔴 [COMPONENT] Found apiResponse in error:', error.apiResponse)
+      
+      // ส่ง error ที่มีข้อมูล API response ไปยัง modal
+      const customError = {
+        message: error.message,
+        data: error.apiResponse // ส่งทั้ง apiResponse
+      }
+      
+      showErrorModal(
+        'Approval Failed',
+        `Failed to approve transfer: ${record.TRANSACTION_REF}`,
+        customError,
+        record.TRANSACTION_REF
+      )
+    } else {
+      // กรณีปกติ
+      showErrorModal(
+        'Approval Failed',
+        `Failed to approve transfer: ${record.TRANSACTION_REF}`,
+        error,
+        record.TRANSACTION_REF
+      )
+    }
+    
   } finally {
     stopLoading(record, 'level2')
+  }
+}
+
+// ฟังก์ชันสำหรับแสดง success modal
+function showSuccessModal(title, message, details = null, transactionRef = '', bankResponse = null) {
+  console.log('🎉 [SUCCESS MODAL] Showing success modal')
+  console.log('📋 Details:', details)
+  console.log('📋 Bank Response:', bankResponse)
+  
+  successModalData.value = {
+    title: title || 'Success',
+    message: message || 'Operation completed successfully',
+    details: details,
+    transactionRef: transactionRef,
+    bankResponse: bankResponse
+  }
+  
+  successModalVisible.value = true
+}
+
+// ฟังก์ชันปิด success modal
+function closeSuccessModal() {
+  successModalVisible.value = false
+}
+
+// ฟังก์ชัน refresh หลัง success
+function refreshAfterSuccess() {
+  successModalVisible.value = false
+  emit('refresh')
+}
+
+function showErrorModal(title, message, error, transactionRef) {
+  console.log('📋 [ERROR MODAL] Error object:', error)
+  console.log('📋 Error type:', typeof error)
+  console.log('📋 Error keys:', Object.keys(error))
+  
+  // ตรวจสอบว่าข้อมูลมาพร้อมกับโครงสร้างแบบไหน
+  let apiResponse = null
+  let errorMessage = message
+  
+  if (error.apiResponse) {
+    apiResponse = error.apiResponse
+    console.log('✅ Found apiResponse in error object:', apiResponse)
+  }
+  else if (error.statusCode === 400) {
+    apiResponse = error
+    console.log('✅ Error is API response itself:', apiResponse)
+  }
+  else if (error.response?.data) {
+    apiResponse = error.response.data
+    console.log('✅ Found error.response.data:', apiResponse)
+  }
+  else if (error.data?.statusCode === 400) {
+    apiResponse = error.data
+    console.log('✅ Found error.data:', apiResponse)
+  }
+  
+  if (apiResponse) {
+    console.log('🔍 Processing API Response:')
+    console.log('- statusCode:', apiResponse.statusCode)
+    console.log('- error:', apiResponse.error)
+    console.log('- message:', apiResponse.message)
+    console.log('- data:', apiResponse.data)
+    console.log('- data.bank_response:', apiResponse.data?.bank_response)
+  }
+  
+  let errorCode = 'UNKNOWN'
+  let bankResponse = null
+  
+  if (apiResponse) {
+    errorCode = apiResponse.error || 'UNKNOWN'
+    console.log(`✅ Setting error code to: ${errorCode}`)
+
+    errorMessage = apiResponse.message || message
+    
+    bankResponse = apiResponse.data?.bank_response
+  } else {
+    errorMessage = error.message || message
+  }
+  
+  const errorDetails = {
+    response_code: errorCode,
+    response_time: bankResponse?.response_time || new Date().toISOString(),
+    response_id: bankResponse?.response_id || 
+                apiResponse?.data?.TRANSACTION_REF || 
+                `RES_${Date.now()}`,
+    response_message: bankResponse?.response_message || errorMessage
+  }
+
+  if (bankResponse) {
+    Object.assign(errorDetails, bankResponse)
+    console.log('✅ Merged bank_response into error details')
+  }
+
+  const finalTransactionRef = transactionRef || apiResponse?.data?.TRANSACTION_REF
+  
+  console.log('📋 Final error details:', errorDetails)
+  console.log(`📋 Error code should be: ${errorCode}`)
+  
+  errorModalData.value = {
+    title: title || 'Error',
+    message: errorMessage,
+    details: errorDetails,
+    transactionRef: finalTransactionRef
+  }
+  
+  // แสดง modal
+  errorModalVisible.value = true
+}
+
+function formatDateTime(dateTimeString) {
+  if (!dateTimeString) return 'N/A'
+  
+  try {
+    const date = new Date(dateTimeString)
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    })
+  } catch (error) {
+    return dateTimeString
   }
 }
 
@@ -1138,7 +1533,650 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* เพิ่มสไตล์สำหรับปุ่ม Action ในแนวนอน */
+/* Success Modal Styles */
+.success-modal :deep(.ant-modal-content) {
+  border-radius: 12px;
+  border: 2px solid #d1fae5;
+}
+
+.success-modal :deep(.ant-modal-header) {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  border-bottom: 2px solid #10b981;
+  border-radius: 12px 12px 0 0;
+}
+
+.success-modal :deep(.ant-modal-title) {
+  color: #059669;
+  font-weight: 700;
+}
+
+.success-modal-content {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.success-icon {
+  font-size: 48px;
+  color: #10b981;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.success-icon :deep(.anticon) {
+  font-size: 48px;
+}
+
+.success-message {
+  margin-bottom: 24px;
+}
+
+.success-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.success-code {
+  font-size: 14px;
+  color: #059669;
+  font-weight: 600;
+  background: #d1fae5;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.success-details {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.success-details :deep(.ant-collapse) {
+  background: #f9fafb;
+  border: 1px solid #d1fae5;
+  border-radius: 8px;
+}
+
+.success-details :deep(.ant-collapse-header) {
+  font-weight: 600;
+  color: #059669;
+}
+
+.success-details :deep(.ant-collapse-content) {
+  background: #ffffff;
+}
+
+.success-details .detail-item {
+  display: flex;
+  margin-bottom: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.success-details .detail-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.success-details .detail-label {
+  font-weight: 600;
+  color: #6b7280;
+  min-width: 160px;
+  font-size: 13px;
+}
+
+.success-details .detail-value {
+  color: #374151;
+  flex: 1;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.success-details .status-tag {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+.success-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.close-success-btn {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 0 24px;
+  height: 36px;
+  font-weight: 600;
+  color: white;
+}
+
+.close-success-btn:hover {
+  background: linear-gradient(135deg, #047857 0%, #0da271 100%);
+  transform: translateY(-1px);
+  color: white;
+}
+
+.refresh-success-btn {
+  background: transparent;
+  border: 2px solid #059669;
+  border-radius: 8px;
+  padding: 0 16px;
+  height: 36px;
+  font-weight: 600;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.refresh-success-btn:hover {
+  background: #059669;
+  color: white;
+  border-color: #059669;
+}
+
+/* Responsive for Success Modal */
+@media (max-width: 768px) {
+  .success-modal :deep(.ant-modal) {
+    max-width: 90vw;
+  }
+  
+  .success-details .detail-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .success-details .detail-label {
+    min-width: auto;
+  }
+  
+  .success-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .close-success-btn,
+  .refresh-success-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+/* Error Modal Styles */
+.error-modal :deep(.ant-modal-content) {
+  border-radius: 12px;
+  border: 2px solid #fde8e8;
+}
+
+.error-modal :deep(.ant-modal-header) {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  border-bottom: 2px solid #f87171;
+  border-radius: 12px 12px 0 0;
+}
+
+.error-modal :deep(.ant-modal-title) {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.error-modal-content {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.error-icon {
+  font-size: 48px;
+  color: #ef4444;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.error-icon :deep(.anticon) {
+  font-size: 48px;
+}
+
+.error-message {
+  margin-bottom: 24px;
+}
+
+.error-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.error-code {
+  font-size: 14px;
+  color: #dc2626;
+  font-weight: 600;
+  background: #fee2e2;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.error-details {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.error-details :deep(.ant-collapse) {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.error-details :deep(.ant-collapse-header) {
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.error-details :deep(.ant-collapse-content) {
+  background: #ffffff;
+}
+
+.details-content {
+  padding: 8px 0;
+}
+
+.detail-item {
+  display: flex;
+  margin-bottom: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #6b7280;
+  min-width: 140px;
+  font-size: 13px;
+}
+
+.detail-value {
+  color: #374151;
+  flex: 1;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.close-error-btn {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 0 24px;
+  height: 36px;
+  font-weight: 600;
+}
+
+.close-error-btn:hover {
+  background: linear-gradient(135deg, #c22121 0%, #e03c3c 100%);
+  transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .error-modal :deep(.ant-modal) {
+    max-width: 90vw;
+  }
+  
+  .detail-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .detail-label {
+    min-width: auto;
+  }
+}
+/* Modal Styles Enhancement */
+:deep(.ant-modal) {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+:deep(.ant-modal-content) {
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(10, 20, 110, 0.2);
+  border: 1px solid rgba(10, 20, 110, 0.1);
+}
+
+:deep(.ant-modal-header) {
+  background: linear-gradient(135deg, #f8f9fd 0%, #e8ecf7 100%);
+  border-bottom: 2px solid #e8ecf7;
+  padding: 20px 24px;
+  border-radius: 12px 12px 0 0;
+}
+
+:deep(.ant-modal-title) {
+  color: #0A146E;
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+:deep(.ant-modal-body) {
+  padding: 24px;
+}
+
+:deep(.ant-modal-footer) {
+  border-top: 1px solid #e8ecf7;
+  padding: 16px 24px;
+  background: #f9fafb;
+  border-radius: 0 0 12px 12px;
+}
+
+/* Delete Modal Specific Styles */
+:deep(.ant-modal-content .ant-modal-header) {
+  position: relative;
+}
+
+:deep(.ant-modal-content .ant-modal-header)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, #dc2626, #ef4444);
+}
+
+:deep(.ant-modal-content[class*="delete"] .ant-modal-title) {
+  color: #dc2626;
+}
+
+/* Reject Modal Specific Styles */
+:deep(.ant-modal-content[class*="reject"] .ant-modal-header)::before {
+  background: linear-gradient(to bottom, #f59e0b, #fbbf24);
+}
+
+:deep(.ant-modal-content[class*="reject"] .ant-modal-title) {
+  color: #f59e0b;
+}
+
+/* Modal Content Enhancement */
+.delete-confirmation-content {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.delete-confirmation-content p {
+  margin-bottom: 16px;
+  font-size: 15px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.delete-confirmation-content strong {
+  color: #0A146E;
+  font-weight: 700;
+  background: linear-gradient(135deg, #f0f5ff 0%, #e8ecf7 100%);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(10, 20, 110, 0.1);
+}
+
+.delete-warning {
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(239, 68, 68, 0.05) 100%);
+  border-radius: 8px;
+  border-left: 4px solid #dc2626;
+  margin: 16px 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delete-warning::before {
+  content: '⚠';
+  font-size: 16px;
+}
+
+/* Reject Modal Content */
+.reject-modal-content {
+  padding: 8px 0;
+}
+
+.reject-modal-content p {
+  margin-bottom: 20px;
+  font-size: 15px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.reject-reason-section {
+  margin: 24px 0;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  border: 2px solid #f3f4f6;
+  transition: all 0.3s ease;
+}
+
+.reject-reason-section:hover {
+  border-color: #0A146E;
+  box-shadow: 0 4px 12px rgba(10, 20, 110, 0.08);
+}
+
+.reason-label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 700;
+  color: #0A146E;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reject-reason-input {
+  border-radius: 10px;
+  border: 2px solid #e8e8e8;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  padding: 12px;
+}
+
+.reject-reason-input:hover {
+  border-color: #0A146E;
+}
+
+.reject-reason-input:focus {
+  border-color: #0A146E;
+  box-shadow: 0 0 0 3px rgba(10, 20, 110, 0.1);
+}
+
+:deep(.reject-reason-input .ant-input) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:deep(.reject-reason-input .ant-input-data-count) {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.reject-warning {
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(239, 68, 68, 0.05) 100%);
+  border-radius: 8px;
+  border-left: 4px solid #dc2626;
+  margin: 20px 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reject-warning::before {
+  content: '⚠';
+  font-size: 16px;
+}
+
+/* Modal Buttons Enhancement */
+:deep(.ant-modal-footer .ant-btn) {
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 8px 24px;
+  height: 40px;
+  transition: all 0.3s ease;
+}
+
+:deep(.ant-modal-footer .ant-btn-default) {
+  border: 2px solid #e8e8e8;
+  color: #4b5563;
+}
+
+:deep(.ant-modal-footer .ant-btn-default:hover) {
+  border-color: #0A146E;
+  color: #0A146E;
+  background: transparent;
+}
+
+:deep(.ant-modal-footer .ant-btn-primary) {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  border: none;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+}
+
+:deep(.ant-modal-footer .ant-btn-primary:hover) {
+  background: linear-gradient(135deg, #c22121 0%, #e03c3c 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+}
+
+:deep(.ant-modal-footer .ant-btn-primary:active) {
+  transform: translateY(0);
+}
+
+:deep(.ant-modal-footer .ant-btn-primary[disabled]) {
+  background: #d1d5db;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Reject Modal Specific Button */
+:deep(.ant-modal-footer .ant-btn-dangerous) {
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  border: none;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+:deep(.ant-modal-footer .ant-btn-dangerous:hover) {
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+/* Loading State */
+:deep(.ant-modal-confirm-loading .ant-btn) {
+  position: relative;
+  overflow: hidden;
+}
+
+:deep(.ant-modal-confirm-loading .ant-btn::after) {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    left: 100%;
+  }
+}
+
+/* Responsive Modal */
+@media (max-width: 768px) {
+  :deep(.ant-modal) {
+    max-width: calc(100vw - 32px);
+    margin: 16px auto;
+  }
+  
+  :deep(.ant-modal-content) {
+    margin: 0 12px;
+  }
+  
+  :deep(.ant-modal-body) {
+    padding: 20px 16px;
+  }
+  
+  .reject-reason-section {
+    padding: 16px;
+  }
+  
+  :deep(.ant-modal-footer .ant-btn) {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+}
+
+/* Animation for Modal Appearance */
+:deep(.ant-modal-zoom-enter),
+:deep(.ant-modal-zoom-appear) {
+  animation: modalZoomIn 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+:deep(.ant-modal-zoom-leave) {
+  animation: modalZoomOut 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+@keyframes modalZoomIn {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes modalZoomOut {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
 .action-buttons-horizontal {
   display: flex;
   flex-wrap: wrap;
@@ -1223,7 +2261,7 @@ onMounted(() => {
 }
 
 .delete-btn {
-  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  background: linear-gradient(135deg, #ee3f3f 0%, #a80808 100%);
   border: none;
   color: white;
 }
@@ -1234,7 +2272,7 @@ onMounted(() => {
 }
 
 .approve-l1-btn, .approve-l2-btn {
-  background: linear-gradient(135deg, #00bd29 0%, #00e836 100%);
+  background: linear-gradient(135deg, #23c747 0%, #02771e 100%);
   border: none;
   color: white;
 }
@@ -1245,7 +2283,7 @@ onMounted(() => {
 }
 
 .reject-btn, .cancel-btn {
-  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  background: linear-gradient(135deg, #ee3f3f 0%, #a80808 100%);
   border: none;
   color: white;
 }
@@ -1390,8 +2428,8 @@ onMounted(() => {
 }
 
 .page-title {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 600;
   color: #0A146E;
   margin: 0 0 6px 0;
   letter-spacing: -0.3px;
@@ -1515,7 +2553,7 @@ onMounted(() => {
 
 .search-input :deep(.ant-input) {
   border-radius: 8px;
-  border: 2px solid #e8e8e8;
+  /* border: 1px solid #e8e8e8; */
 }
 
 .search-input :deep(.ant-input):hover {

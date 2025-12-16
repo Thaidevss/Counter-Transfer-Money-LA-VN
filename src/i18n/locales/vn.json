@@ -1,0 +1,550 @@
+{
+  "transfer": {
+    "create": {
+      "cardTitle": "CHUYỂN TIỀN QUỐC TẾ",
+      "cardSubtitle": "Thanh toán xuyên biên giới an toàn đến Việt Nam",
+      
+      "steps": {
+        "bankSelection": {
+          "title": "CHỌN NGÂN HÀNG",
+          "description": "Chọn ngân hàng đích"
+        },
+        "accountVerification": {
+          "title": "XÁC MINH TÀI KHOẢN",
+          "description": "Kiểm tra chi tiết người nhận"
+        },
+        "transferDetails": {
+          "title": "CHI TIẾT CHUYỂN KHOẢN",
+          "description": "Nhập số tiền và thông tin"
+        },
+        "review": {
+          "title": "XEM LẠI CHUYỂN KHOẢN",
+          "description": "Xác nhận giao dịch"
+        }
+      },
+      
+      "panels": {
+        "step1": {
+          "title": "CHỌN NGÂN HÀNG ĐÍCH",
+          "subtitle": "Chọn ngân hàng của người nhận tại Việt Nam"
+        },
+        "step2": {
+          "title": "XÁC MINH TÀI KHOẢN NGƯỜI NHẬN",
+          "subtitle": "Xác nhận chi tiết tài khoản ngân hàng của người nhận"
+        },
+        "step3": {
+          "title": "NHẬP THÔNG TIN CHUYỂN KHOẢN",
+          "subtitle": "Chỉ định số tiền và chi tiết giao dịch"
+        },
+        "step4": {
+          "title": "XEM LẠI & XÁC NHẬN",
+          "subtitle": "Vui lòng xác minh tất cả chi tiết trước khi gửi"
+        }
+      },
+      
+      "security": {
+        "notice": {
+          "title": "Giao Dịch An Toàn",
+          "message": "Tất cả các giao dịch chuyển tiền đều được mã hóa và giám sát để bảo vệ bạn"
+        }
+      },
+      
+      "messages": {
+        "success": {
+          "created": "Tạo chuyển khoản thành công và đang chờ phê duyệt"
+        },
+        "error": {
+          "createFailed": "Tạo chuyển khoản thất bại: {message}"
+        },
+        "confirmation": {
+          "cancel": "Bạn có chắc chắn muốn hủy? Tất cả dữ liệu chưa lưu sẽ bị mất."
+        }
+      }
+    }
+  },
+
+  "step1": {
+    "title": "Chọn Ngân Hàng Đích",
+    "pageTitle": {
+      "create": "CHỌN NGÂN HÀNG ĐÍCH",
+      "edit": "CHỈNH SỬA NGÂN HÀNG ĐÍCH"
+    },
+    "pageSubtitle": {
+      "create": "Chọn ngân hàng của người nhận tại Việt Nam để tiếp tục xác minh",
+      "edit": "Cập nhật ngân hàng của người nhận tại Việt Nam"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Chỉnh Sửa Lựa Chọn Ngân Hàng",
+        "description": "Thay đổi ngân hàng sẽ yêu cầu xác minh lại chi tiết tài khoản người nhận."
+      },
+      "error": {
+        "tryAgain": "Thử Lại"
+      }
+    },
+    
+    "form": {
+      "bankSelect": {
+        "label": "Ngân Hàng Đích",
+        "placeholder": "Tìm kiếm và chọn ngân hàng...",
+        "requiredMessage": "Vui lòng chọn ngân hàng đích"
+      }
+    },
+    
+    "labels": {
+      "currentSelection": "Lựa Chọn Hiện Tại:",
+      "loading": "Đang tải ngân hàng có sẵn...",
+      "noData": "Hiện không có ngân hàng nào khả dụng"
+    },
+    
+    "buttons": {
+      "cancel": "Hủy",
+      "discardChanges": "Hủy Thay Đổi",
+      "continue": "Tiếp Tục Xác Minh",
+      "updateBank": "Cập Nhật Ngân Hàng"
+    },
+    
+    "states": {
+      "loading": "Đang tải...",
+      "noBanks": "Không tìm thấy ngân hàng",
+      "noData": "Không tìm thấy dữ liệu"
+    }
+  },
+
+  "step2": {
+    "title": "Xác Minh Tài Khoản",
+    "pageTitle": {
+      "create": "XÁC MINH TÀI KHOẢN NGƯỜI NHẬN",
+      "edit": "CHỈNH SỬA TÀI KHOẢN NGƯỜI NHẬN"
+    },
+    "pageSubtitle": {
+      "create": "Nhập số tài khoản người thụ hưởng để xác minh chi tiết tài khoản",
+      "edit": "Cập nhật chi tiết tài khoản người thụ hưởng"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Chỉnh Sửa Chi Tiết Tài Khoản",
+        "description": "Cập nhật chi tiết tài khoản sẽ yêu cầu xác minh lại."
+      },
+      "info": {
+        "message": "Yêu Cầu Xác Minh Tài Khoản",
+        "description": "Vui lòng xác minh chi tiết tài khoản người nhận trước khi tiếp tục chuyển khoản"
+      },
+      "error": {
+        "description": "Vui lòng kiểm tra:",
+        "checks": [
+          "Định dạng và độ dài số tài khoản",
+          "Khả năng tương thích mã ngân hàng",
+          "Kết nối mạng"
+        ],
+        "retry": "Thử với tài khoản khác"
+      }
+    },
+    
+    "form": {
+      "accountNumber": {
+        "label": "Số Tài Khoản Người Thụ Hưởng",
+        "placeholder": "Nhập số tài khoản người nhận (chỉ chữ và số)",
+        "hint": "Số tài khoản có thể chứa cả chữ cái và số"
+      }
+    },
+    
+    "validation": {
+      "required": "Vui lòng nhập số tài khoản",
+      "min": "Số tài khoản phải có ít nhất {min} ký tự",
+      "max": "Số tài khoản không được vượt quá {max} ký tự",
+      "pattern": "Số tài khoản chỉ được chứa chữ cái và số"
+    },
+    
+    "bankInfo": {
+      "title": "Ngân Hàng Đã Chọn"
+    },
+    
+    "currentAccount": {
+      "label": "Tài Khoản Hiện Tại:",
+      "accountNumber": "Số Tài Khoản:",
+      "accountName": "Tên Tài Khoản:"
+    },
+    
+    "buttons": {
+      "verify": {
+        "create": "Xác Minh Tài Khoản",
+        "edit": "Xác Minh Tài Khoản Đã Cập Nhật",
+        "verifying": "Đang xác minh tài khoản..."
+      },
+      "back": "Quay Lại {type}",
+      "continue": {
+        "create": "Tiếp Tục Chuyển Khoản",
+        "edit": "Cập Nhật & Tiếp Tục"
+      },
+      "editAgain": "Chỉnh Sửa Tài Khoản Lại",
+      "differentAccount": "Xác Minh Tài Khoản Khác"
+    },
+    
+    "verification": {
+      "secure": "Xác minh tài khoản được bảo mật và mã hóa",
+      "success": {
+        "create": "XÁC MINH TÀI KHOẢN THÀNH CÔNG",
+        "edit": "CẬP NHẬT TÀI KHOẢN THÀNH CÔNG",
+        "description": {
+          "create": "Chi tiết tài khoản đã được xác minh và sẵn sàng để chuyển khoản",
+          "edit": "Chi tiết tài khoản đã cập nhật đã được xác minh"
+        }
+      },
+      "details": {
+        "accountNumber": "Số Tài Khoản",
+        "accountName": "Tên Tài Khoản",
+        "currency": "Tiền Tệ",
+        "bank": "Ngân Hàng",
+        "bankCode": "Mã Ngân Hàng",
+        "status": "Trạng Thái"
+      },
+      "status": {
+        "verified": "Đã Xác Minh"
+      }
+    },
+    
+    "labels": {
+      "updated": "Đã Cập Nhật",
+      "charCount": "{current}/20"
+    }
+  },
+
+  "step3": {
+    "title": "Chi Tiết Chuyển Khoản",
+    "pageTitle": {
+      "create": "NHẬP THÔNG TIN CHUYỂN KHOẢN",
+      "edit": "CHỈNH SỬA THÔNG TIN CHUYỂN KHOẢN"
+    },
+    "pageSubtitle": {
+      "create": "Hoàn thành chi tiết người gửi và số tiền chuyển",
+      "edit": "Cập nhật chi tiết người gửi và số tiền chuyển"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Chỉnh Sửa Chi Tiết Chuyển Khoản",
+        "description": "Bạn đang cập nhật thông tin chuyển khoản. Các thay đổi sẽ yêu cầu phê duyệt lại."
+      }
+    },
+    
+    "sections": {
+      "senderInfo": {
+        "title": "Thông Tin Người Gửi",
+        "fields": {
+          "fullName": {
+            "label": "Họ và Tên",
+            "placeholder": "Nhập họ tên người gửi"
+          },
+          "nationality": {
+            "label": "Quốc Tịch",
+            "placeholder": "Chọn quốc tịch"
+          },
+          "idType": {
+            "label": "Loại Giấy Tờ",
+            "placeholder": "Chọn loại giấy tờ"
+          },
+          "idNumber": {
+            "label": "Số Giấy Tờ",
+            "placeholder": "Nhập số giấy tờ"
+          },
+          "dateOfBirth": {
+            "label": "Ngày Sinh",
+            "placeholder": "Ngày sinh"
+          },
+          "senderNo": {
+            "label": "Số Người Gửi",
+            "placeholder": "Số người gửi"
+          },
+          "address": {
+            "label": "Địa Chỉ",
+            "placeholder": "Địa chỉ người gửi"
+          }
+        }
+      },
+      
+      "transferAmount": {
+        "title": "Số Tiền Chuyển Khoản",
+        "fields": {
+          "sendAmount": {
+            "label": "Số Tiền Gửi",
+            "placeholder": "0.00"
+          },
+          "payoutAmount": {
+            "label": "Số Tiền Nhận",
+            "placeholder": "0"
+          },
+          "exchangeRate": {
+            "label": "Tỷ Giá",
+            "placeholder": "0.0000",
+            "info": "1 {currency} = {rate} VND"
+          },
+          "serviceCharge": {
+            "label": "Phí Dịch Vụ",
+            "placeholder": "0.00"
+          }
+        }
+      },
+      
+      "additionalInfo": {
+        "title": "Thông Tin Bổ Sung",
+        "fields": {
+          "purpose": {
+            "label": "Mục Đích",
+            "placeholder": "Hỗ trợ gia đình, Đầu tư, Học phí"
+          },
+          "serviceType": {
+            "label": "Loại Dịch Vụ",
+            "placeholder": "Chọn dịch vụ"
+          },
+          "remarks": {
+            "label": "Ghi Chú",
+            "placeholder": "Ghi chú bổ sung (tùy chọn)"
+          }
+        }
+      }
+    },
+    
+    "validation": {
+      "required": {
+        "sendAmount": "Vui lòng nhập số tiền",
+        "exchangeRate": "Vui lòng nhập tỷ giá",
+        "senderName": "Vui lòng nhập tên người gửi",
+        "dob": "Ngày sinh là bắt buộc"
+      },
+      "valid": {
+        "sendAmount": "Vui lòng nhập số tiền hợp lệ",
+        "exchangeRate": "Vui lòng nhập tỷ giá hợp lệ"
+      }
+    },
+    
+    "currencies": {
+      "LAK": "Kíp Lào",
+      "VND": "Đồng Việt Nam", 
+      "USD": "Đô la Mỹ",
+      "EUR": "Euro",
+      "THB": "Bạt Thái",
+      "CNY": "Nhân dân tệ"
+    },
+    
+    "nationalities": {
+      "VN": "Việt Nam",
+      "LA": "Lào"
+    },
+    
+    "idTypes": {
+      "ID": "Chứng Minh Nhân Dân",
+      "PP": "Hộ Chiếu"
+    },
+    
+    "serviceTypes": {
+      "1": "Nhận tiền mặt",
+      "2": "Gửi tiền vào Ngân hàng BIDV",
+      "3": "Gửi tiền vào Ngân hàng khác",
+      "4": "Ví điện tử",
+      "5": "Giao hàng tận nhà",
+      "6": "Chuyển tiền"
+    },
+    
+    "buttons": {
+      "back": "Quay Lại {type}",
+      "submit": {
+        "create": "Xem Lại Chuyển Khoản",
+        "edit": "Cập Nhật & Xem Lại"
+      }
+    }
+  },
+
+  "step4": {
+    "title": "Xem Lại & Xác Nhận",
+    "pageTitle": {
+      "create": "Xem Lại Chi Tiết Chuyển Khoản",
+      "edit": "Xem Lại Thay Đổi Chuyển Khoản"
+    },
+    "pageSubtitle": {
+      "create": "Vui lòng xác minh cẩn thận tất cả thông tin trước khi gửi",
+      "edit": "Vui lòng xác minh tất cả thông tin đã cập nhật trước khi gửi"
+    },
+    
+    "alerts": {
+      "edit": {
+        "message": "Chỉnh Sửa Chuyển Khoản",
+        "description": "Bạn sắp cập nhật chuyển khoản này. Tất cả thay đổi sẽ yêu cầu phê duyệt lại."
+      }
+    },
+    
+    "amountSummary": {
+      "youSend": "Bạn Gửi",
+      "recipientGets": "Người Nhận Nhận",
+      "serviceCharge": "Phí Dịch Vụ:",
+      "exchangeRate": "1 {currency} = {rate} VND",
+      "was": "Trước đây:"
+    },
+    
+    "sections": {
+      "sender": "Người Gửi",
+      "recipient": "Người Nhận",
+      "transactionDetails": "Chi Tiết Giao Dịch",
+      "summaryOfChanges": "Tóm Tắt Thay Đổi"
+    },
+    
+    "labels": {
+      "updated": "Đã Cập Nhật",
+      "name": "Tên",
+      "id": "ID",
+      "phone": "Điện Thoại",
+      "nationality": "Quốc Tịch",
+      "accountName": "Tên Tài Khoản",
+      "accountNumber": "Số Tài Khoản",
+      "bank": "Ngân Hàng",
+      "bankCode": "Mã Ngân Hàng",
+      "serviceType": "Loại Dịch Vụ",
+      "purpose": "Mục Đích",
+      "currency": "Tiền Tệ",
+      "remarks": "Ghi Chú"
+    },
+    
+    "changes": {
+      "sender": "Thông tin người gửi đã cập nhật",
+      "recipient": "Chi tiết người nhận đã cập nhật",
+      "amount": "Số tiền chuyển khoản đã thay đổi",
+      "transaction": "Chi tiết giao dịch đã thay đổi"
+    },
+    
+    "buttons": {
+      "back": "Quay Lại {type}",
+      "confirm": {
+        "create": "Xác Nhận Chuyển Khoản",
+        "edit": "Xác Nhận Thay Đổi"
+      }
+    },
+    
+    "status": {
+      "original": "Gốc",
+      "was": "Trước đây:"
+    }
+  },
+
+  "form": {
+    "placeholders": {
+      "select": "Chọn...",
+      "enter": "Nhập...",
+      "search": "Tìm kiếm..."
+    },
+    "validation": {
+      "required": "{field} là bắt buộc"
+    }
+  },
+
+  "common": {
+    "actions": {
+      "back": "Quay Lại",
+      "next": "Tiếp Theo",
+      "submit": "Gửi",
+      "cancel": "Hủy",
+      "confirm": "Xác Nhận",
+      "update": "Cập Nhật",
+      "edit": "Chỉnh Sửa",
+      "save": "Lưu"
+    },
+    "status": {
+      "verified": "Đã Xác Minh",
+      "updated": "Đã Cập Nhật",
+      "changed": "Đã Thay Đổi"
+    },
+    "labels": {
+      "current": "Hiện Tại",
+      "original": "Gốc",
+      "was": "Trước đây:",
+      "n_a": "Không có"
+    }
+  },
+
+  "app": {
+    "title": "Hệ Thống Chuyển Tiền Qua Quầy",
+    "bankName": "Ngân Hàng Lào - Việt",
+    "footer": "© 2025 NGÂN HÀNG LÀO - VIỆT. MỌI QUYỀN ĐƯỢC BẢO LƯU.",
+    
+    "header": {
+      "title": "CHUYỂN TIỀN QUA QUẦY",
+      "role": "GIAO DỊCH VIÊN",
+      "branch": "CHI NHÁNH VIÊNG CHĂN"
+    },
+    
+    "menu": {
+      "dashboard": "BẢNG ĐIỀU KHIỂN",
+      "newTransfer": "CHUYỂN KHOẢN MỚI",
+      "myTransfer": "CHUYỂN KHOẢN CỦA TÔI",
+      "pending": "CHỜ PHÊ DUYỆT",
+      "authorized": "ĐÃ PHÊ DUYỆT",
+      "rejected": "ĐÃ TỪ CHỐI",
+      "deleted": "ĐÃ XÓA",
+      "authorize": "PHÊ DUYỆT CHUYỂN KHOẢN",
+      "authorization_level1": "PHÊ DUYỆT PHÒNG BAN",
+      "authorized_level1": "ĐÃ PHÊ DUYỆT PHÒNG BAN",
+      "authorization_level2": "PHÊ DUYỆT",
+      "authorized_level2": "ĐÃ PHÊ DUYỆT",
+      "transactions": "GIAO DỊCH",
+      "reports": "BÁO CÁO",
+      "profile": "HỒ SƠ",
+      "settings": "CÀI ĐẶT",
+      "logout": "ĐĂNG XUẤT"
+    },
+    
+    "language": {
+      "en": {
+        "code": "EN",
+        "name": "TIẾNG ANH",
+        "flag": "🇺🇸"
+      },
+      "vn": {
+        "code": "VI",
+        "name": "TIẾNG VIỆT",
+        "flag": "🇻🇳"
+      }
+    },
+    
+    "user": {
+      "profile": "Hồ Sơ",
+      "logout": "Đăng Xuất",
+      "settings": "Cài Đặt",
+      "online": "Trực Tuyến"
+    },
+    
+    "messages": {
+      "languageChanged": "Đã đổi ngôn ngữ sang {language}",
+      "logoutSuccess": "Đăng xuất thành công",
+      "comingSoon": "{feature} sẽ có sớm..."
+    },
+    
+    "navigation": {
+      "home": "Trang Chủ",
+      "back": "Quay Lại",
+      "next": "Tiếp Theo",
+      "cancel": "Hủy",
+      "save": "Lưu"
+    },
+    
+    "errors": {
+      "sessionExpired": "Phiên của bạn đã hết hạn. Vui lòng đăng nhập lại.",
+      "unauthorized": "Bạn không có quyền truy cập trang này.",
+      "networkError": "Lỗi mạng. Vui lòng kiểm tra kết nối của bạn."
+    },
+    
+    "status": {
+      "online": "Trực Tuyến",
+      "offline": "Ngoại Tuyến",
+      "active": "Hoạt Động",
+      "inactive": "Không Hoạt Động"
+    },
+    
+    "roles": {
+      "teller": "GIAO DỊCH VIÊN",
+      "checker": "KIỂM SOÁT VIÊN",
+      "admin": "QUẢN TRỊ VIÊN",
+      "supervisor": "GIÁM SÁT VIÊN"
+    }
+  }
+}

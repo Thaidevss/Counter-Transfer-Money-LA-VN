@@ -4,21 +4,21 @@
     <div class="header-section">
       <div class="step-indicator">
         <span class="step-number">4</span>
-        <span class="step-text">Review & Confirm</span>
+        <span class="step-text">{{ $t('step4.title') }}</span>
       </div>
       <h2 class="page-title">
-        {{ mode === 'edit' ? 'Review Transfer Changes' : 'Review Transfer Details' }}
+        {{ $t(`step4.pageTitle.${mode}`) }}
       </h2>
       <p class="page-subtitle">
-        {{ mode === 'edit' ? 'Please verify all updated information before submitting' : 'Please verify all information carefully before submitting' }}
+        {{ $t(`step4.pageSubtitle.${mode}`) }}
       </p>
     </div>
 
     <!-- Edit Mode Alert -->
     <a-alert
       v-if="mode === 'edit'"
-      message="Editing Transfer"
-      description="You are about to update this transfer. All changes will require re-approval."
+      :message="$t('step4.alerts.edit.message')"
+      :description="$t('step4.alerts.edit.description')"
       type="warning"
       show-icon
       closable
@@ -34,15 +34,17 @@
           <div class="amount-item send-amount">
             <div class="amount-header">
               <dollar-circle-outlined class="amount-icon" />
-              <span class="amount-label">You Send</span>
-              <a-tag v-if="hasAmountChanges" color="orange" class="change-tag">Updated</a-tag>
+              <span class="amount-label">{{ $t('step4.amountSummary.youSend') }}</span>
+              <a-tag v-if="hasAmountChanges" color="orange" class="change-tag">
+                {{ $t('step4.labels.updated') }}
+              </a-tag>
             </div>
             <div class="amount-value">
               <span class="amount-number">{{ formatAmount(currentData.SENDING_AMOUNT) }}</span>
               <span class="amount-currency">{{ currentData.SENDING_CURRENCY }}</span>
             </div>
             <div v-if="hasAmountChanges && originalData?.SENDING_AMOUNT" class="original-amount">
-              Original: {{ formatAmount(originalData.SENDING_AMOUNT) }} {{ originalData.SENDING_CURRENCY }}
+              {{ $t('step4.amountSummary.was') }}: {{ formatAmount(originalData.SENDING_AMOUNT) }} {{ originalData.SENDING_CURRENCY }}
             </div>
           </div>
 
@@ -51,9 +53,14 @@
               <swap-outlined />
             </div>
             <div class="exchange-info">
-              <div class="exchange-rate">1 {{ currentData.SENDING_CURRENCY }} = {{ currentData.FX_RATE }} VND</div>
+              <div class="exchange-rate">
+                {{ $t('step4.amountSummary.exchangeRate', { 
+                  currency: currentData.SENDING_CURRENCY, 
+                  rate: currentData.FX_RATE 
+                }) }}
+              </div>
               <div v-if="hasRateChanges && originalData?.FX_RATE" class="original-rate">
-                Was: 1 {{ originalData.SENDING_CURRENCY }} = {{ originalData.FX_RATE }} VND
+                {{ $t('step4.amountSummary.was') }}: 1 {{ originalData.SENDING_CURRENCY }} = {{ originalData.FX_RATE }} VND
               </div>
             </div>
           </div>
@@ -61,25 +68,27 @@
           <div class="amount-item receive-amount">
             <div class="amount-header">
               <wallet-outlined class="amount-icon" />
-              <span class="amount-label">Recipient Gets</span>
-              <a-tag v-if="hasAmountChanges" color="orange" class="change-tag">Updated</a-tag>
+              <span class="amount-label">{{ $t('step4.amountSummary.recipientGets') }}</span>
+              <a-tag v-if="hasAmountChanges" color="orange" class="change-tag">
+                {{ $t('step4.labels.updated') }}
+              </a-tag>
             </div>
             <div class="amount-value">
               <span class="amount-number">{{ formatAmount(currentData.PAYOUT_AMOUNT) }}</span>
               <span class="amount-currency">VND</span>
             </div>
             <div v-if="hasAmountChanges && originalData?.PAYOUT_AMOUNT" class="original-amount">
-              Original: {{ formatAmount(originalData.PAYOUT_AMOUNT) }} VND
+              {{ $t('step4.amountSummary.was') }}: {{ formatAmount(originalData.PAYOUT_AMOUNT) }} VND
             </div>
           </div>
         </div>
         
         <div class="amount-footer">
           <div class="service-charge">
-            <span class="charge-label">Service Charge:</span>
+            <span class="charge-label">{{ $t('step4.amountSummary.serviceCharge') }}</span>
             <span class="charge-value">{{ formatAmount(currentData.CHARGE) }} {{ currentData.SENDING_CURRENCY }}</span>
             <span v-if="hasChargeChanges && originalData?.CHARGE" class="original-charge">
-              (Was: {{ formatAmount(originalData.CHARGE) }} {{ originalData.SENDING_CURRENCY }})
+              ({{ $t('step4.amountSummary.was') }}: {{ formatAmount(originalData.CHARGE) }} {{ originalData.SENDING_CURRENCY }})
             </span>
           </div>
         </div>
@@ -95,56 +104,58 @@
             <template #title>
               <div class="card-header">
                 <user-outlined class="header-icon" />
-                <span>Sender</span>
-                <a-tag v-if="hasSenderChanges" color="orange" class="change-tag">Updated</a-tag>
+                <span>{{ $t('step4.sections.sender') }}</span>
+                <a-tag v-if="hasSenderChanges" color="orange" class="change-tag">
+                  {{ $t('step4.labels.updated') }}
+                </a-tag>
               </div>
             </template>
             <div class="card-content">
               <div class="detail-item">
-                <span class="detail-label">Name</span>
+                <span class="detail-label">{{ $t('step4.labels.name') }}</span>
                 <div class="value-container">
                   <span class="detail-value small" :class="{ 'changed-value': hasSenderChanges }">
                     {{ currentData.SENDER_NAME }}
                   </span>
                   <div v-if="hasSenderChanges && originalData?.SENDER_NAME !== currentData.SENDER_NAME" 
                        class="original-value">
-                    Was: {{ originalData.SENDER_NAME }}
+                    {{ $t('step4.status.was') }}: {{ originalData.SENDER_NAME }}
                   </div>
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">ID</span>
+                <span class="detail-label">{{ $t('step4.labels.id') }}</span>
                 <div class="value-container">
                   <span class="detail-value small" :class="{ 'changed-value': hasSenderChanges }">
                     {{ currentData.SENDER_IDENTITY_NO }}
                   </span>
                   <div v-if="hasSenderChanges && originalData?.SENDER_IDENTITY_NO !== currentData.SENDER_IDENTITY_NO" 
                        class="original-value">
-                    Was: {{ originalData.SENDER_IDENTITY_NO }}
+                    {{ $t('step4.status.was') }}: {{ originalData.SENDER_IDENTITY_NO }}
                   </div>
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Phone</span>
+                <span class="detail-label">{{ $t('step4.labels.phone') }}</span>
                 <div class="value-container">
                   <span class="detail-value small" :class="{ 'changed-value': hasSenderChanges }">
-                    {{ currentData.SENDER_NO || 'N/A' }}
+                    {{ currentData.SENDER_NO || $t('common.labels.n_a') }}
                   </span>
                   <div v-if="hasSenderChanges && originalData?.SENDER_NO !== currentData.SENDER_NO" 
                        class="original-value">
-                    Was: {{ originalData.SENDER_NO || 'N/A' }}
+                    {{ $t('step4.status.was') }}: {{ originalData.SENDER_NO || $t('common.labels.n_a') }}
                   </div>
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Nationality</span>
+                <span class="detail-label">{{ $t('step4.labels.nationality') }}</span>
                 <div class="value-container">
                   <span class="detail-value small" :class="{ 'changed-value': hasSenderChanges }">
                     {{ getNationalityLabel(currentData.SENDER_NATIONALITY) }}
                   </span>
                   <div v-if="hasSenderChanges && originalData?.SENDER_NATIONALITY !== currentData.SENDER_NATIONALITY" 
                        class="original-value">
-                    Was: {{ getNationalityLabel(originalData.SENDER_NATIONALITY) }}
+                    {{ $t('step4.status.was') }}: {{ getNationalityLabel(originalData.SENDER_NATIONALITY) }}
                   </div>
                 </div>
               </div>
@@ -156,56 +167,58 @@
             <template #title>
               <div class="card-header">
                 <bank-outlined class="header-icon" />
-                <span>Recipient</span>
-                <a-tag v-if="hasBeneficiaryChanges" color="orange" class="change-tag">Updated</a-tag>
+                <span>{{ $t('step4.sections.recipient') }}</span>
+                <a-tag v-if="hasBeneficiaryChanges" color="orange" class="change-tag">
+                  {{ $t('step4.labels.updated') }}
+                </a-tag>
               </div>
             </template>
             <div class="card-content">
               <div class="detail-item">
-                <span class="detail-label">Account Name</span>
+                <span class="detail-label">{{ $t('step4.labels.accountName') }}</span>
                 <div class="value-container">
                   <span class="detail-value small name-highlight" :class="{ 'changed-value': hasBeneficiaryChanges }">
                     {{ currentData.ACCOUNT_NAME }}
                   </span>
                   <div v-if="hasBeneficiaryChanges && originalData?.ACCOUNT_NAME !== currentData.ACCOUNT_NAME" 
                        class="original-value">
-                    Was: {{ originalData.ACCOUNT_NAME }}
+                    {{ $t('step4.status.was') }}: {{ originalData.ACCOUNT_NAME }}
                   </div>
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Account Number</span>
+                <span class="detail-label">{{ $t('step4.labels.accountNumber') }}</span>
                 <div class="value-container">
                   <span class="detail-value small code-highlight" :class="{ 'changed-value': hasBeneficiaryChanges }">
                     {{ currentData.ACCOUNT_NO }}
                   </span>
                   <div v-if="hasBeneficiaryChanges && originalData?.ACCOUNT_NO !== currentData.ACCOUNT_NO" 
                        class="original-value">
-                    Was: {{ originalData.ACCOUNT_NO }}
+                    {{ $t('step4.status.was') }}: {{ originalData.ACCOUNT_NO }}
                   </div>
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Bank</span>
+                <span class="detail-label">{{ $t('step4.labels.bank') }}</span>
                 <div class="value-container">
                   <span class="detail-value small" :class="{ 'changed-value': hasBeneficiaryChanges }">
                     {{ bankName }}
                   </span>
                   <div v-if="hasBeneficiaryChanges && originalData?.BANK_CODE !== currentData.BANK_CODE" 
                        class="original-value">
-                    Was: {{ originalBankName }}
+                    {{ $t('step4.status.was') }}: {{ originalBankName }}
                   </div>
                 </div>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Bank Code</span>
+                <span class="detail-label">{{ $t('step4.labels.bankCode') }}</span>
                 <div class="value-container">
                   <span class="detail-value small code-highlight" :class="{ 'changed-value': hasBeneficiaryChanges }">
                     {{ currentData.BANK_CODE }}
                   </span>
                   <div v-if="hasBeneficiaryChanges && originalData?.BANK_CODE !== currentData.BANK_CODE" 
                        class="original-value">
-                    Was: {{ originalData.BANK_CODE }}
+                    {{ $t('step4.status.was') }}: {{ originalData.BANK_CODE }}
                   </div>
                 </div>
               </div>
@@ -218,64 +231,62 @@
           <template #title>
             <div class="card-header">
               <file-text-outlined class="header-icon" />
-              <span>Transaction Details</span>
-              <a-tag v-if="hasTransactionChanges" color="orange" class="change-tag">Updated</a-tag>
+              <span>{{ $t('step4.sections.transactionDetails') }}</span>
+              <a-tag v-if="hasTransactionChanges" color="orange" class="change-tag">
+                {{ $t('step4.labels.updated') }}
+              </a-tag>
             </div>
           </template>
           <div class="card-content">
-            <!-- แก้ไข: ใช้ grid layout แทน detail-row -->
             <div class="transaction-grid">
               <div class="detail-item">
-                <span class="detail-label">Service Type</span>
+                <span class="detail-label">{{ $t('step4.labels.serviceType') }}</span>
                 <div class="value-container">
                   <a-tag :color="currentData.SERVICE === '2' ? 'green' : 'blue'" class="service-tag">
                     {{ serviceTypeLabel(currentData.SERVICE) }}
                   </a-tag>
                   <div v-if="hasTransactionChanges && originalData?.SERVICE !== currentData.SERVICE" 
                       class="original-value">
-                    Was: {{ serviceTypeLabel(originalData.SERVICE) }}
+                    {{ $t('step4.status.was') }}: {{ serviceTypeLabel(originalData.SERVICE) }}
                   </div>
                 </div>
               </div>
               
               <div class="detail-item">
-                <span class="detail-label">Purpose</span>
+                <span class="detail-label">{{ $t('step4.labels.purpose') }}</span>
                 <div class="value-container">
                   <span class="detail-value small" :class="{ 'changed-value': hasTransactionChanges }">
                     {{ purposeLabel(currentData.PURPOSE) }}
                   </span>
                   <div v-if="hasTransactionChanges && originalData?.PURPOSE !== currentData.PURPOSE" 
                       class="original-value">
-                    Was: {{ purposeLabel(originalData.PURPOSE) }}
+                    {{ $t('step4.status.was') }}: {{ purposeLabel(originalData.PURPOSE) }}
                   </div>
                 </div>
               </div>
               
               <div class="detail-item">
-                <span class="detail-label">Currency</span>
+                <span class="detail-label">{{ $t('step4.labels.currency') }}</span>
                 <div class="value-container">
                   <span class="detail-value small">{{ currentData.ACCOUNT_CURRENCY || 'VND' }}</span>
                 </div>
               </div>
             </div>
             
-            <!-- Remarks แยกออกมาเป็นแถวเดียว -->
             <div class="detail-item full-width" v-if="currentData.REMARK || originalData?.REMARK">
-              <span class="detail-label">Remarks</span>
+              <span class="detail-label">{{ $t('step4.labels.remarks') }}</span>
               <div class="value-container">
                 <span class="detail-value small remark-text" :class="{ 'changed-value': hasTransactionChanges }">
-                  {{ currentData.REMARK || 'N/A' }}
+                  {{ currentData.REMARK || $t('common.labels.n_a') }}
                 </span>
                 <div v-if="hasTransactionChanges && originalData?.REMARK !== currentData.REMARK" 
                     class="original-value">
-                  Was: {{ originalData.REMARK || 'N/A' }}
+                  {{ $t('step4.status.was') }}: {{ originalData.REMARK || $t('common.labels.n_a') }}
                 </div>
               </div>
             </div>
           </div>
         </a-card>
-
-
       </div>
 
       <!-- Summary of Changes -->
@@ -284,25 +295,25 @@
           <template #title>
             <div class="card-header">
               <info-circle-outlined class="header-icon" />
-              <span>Summary of Changes</span>
+              <span>{{ $t('step4.sections.summaryOfChanges') }}</span>
             </div>
           </template>
           <div class="changes-list">
             <div v-if="hasSenderChanges" class="change-item">
               <check-circle-outlined class="change-icon" />
-              <span>Sender information updated</span>
+              <span>{{ $t('step4.changes.sender') }}</span>
             </div>
             <div v-if="hasBeneficiaryChanges" class="change-item">
               <check-circle-outlined class="change-icon" />
-              <span>Recipient details updated</span>
+              <span>{{ $t('step4.changes.recipient') }}</span>
             </div>
             <div v-if="hasAmountChanges" class="change-item">
               <check-circle-outlined class="change-icon" />
-              <span>Transfer amount modified</span>
+              <span>{{ $t('step4.changes.amount') }}</span>
             </div>
             <div v-if="hasTransactionChanges" class="change-item">
               <check-circle-outlined class="change-icon" />
-              <span>Transaction details changed</span>
+              <span>{{ $t('step4.changes.transaction') }}</span>
             </div>
           </div>
         </a-card>
@@ -316,7 +327,7 @@
           class="back-btn"
         >
           <arrow-left-outlined />
-          Back to {{ mode === 'edit' ? 'Edit' : 'Transfer Details' }}
+          {{ $t('step4.buttons.back', { type: mode === 'edit' ? 'Edit' : 'Transfer Details' }) }}
         </a-button>
         <a-button 
           type="primary" 
@@ -326,10 +337,12 @@
           class="submit-btn"
         >
           <check-outlined />
-          {{ mode === 'edit' ? 'Confirm Changes' : 'Confirm Transfer' }}
+          {{ mode === 'edit' 
+            ? $t('step4.buttons.confirm.edit') 
+            : $t('step4.buttons.confirm.create')
+          }}
         </a-button>
       </div>
-
     </div>
   </div>
 </template>

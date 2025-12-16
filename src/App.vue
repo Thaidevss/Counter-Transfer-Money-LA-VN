@@ -1,10 +1,6 @@
 <template>
-  <!-- แสดงหน้า Login เมื่อยังไม่ล็อกอิน -->
   <Login v-if="!authStore.isAuthenticated && $route.path !== '/login'" />
-  
-  <!-- แสดง Layout หลักเมื่อล็อกอินแล้ว หรืออยู่ที่หน้า login -->
   <a-layout v-else style="height: 100vh; overflow: hidden">
-    <!-- ส่วน sidebar และ header จะซ่อนเมื่ออยู่ที่หน้า login -->
     <a-layout-sider 
       v-if="authStore.isAuthenticated"
       v-model:collapsed="collapsed" 
@@ -14,7 +10,7 @@
     >
       <div class="logo-container">
         <img src="./assets/icons/lvb-icon2.jpg" alt="Lao Viet Bank Logo" class="logo" />
-        <h1 class="bank-name" v-if="!collapsed">Lao Viet Bank</h1>
+        <h1 class="bank-name" v-if="!collapsed">LAO VIET BANK</h1>
       </div>
       
       <a-menu 
@@ -26,32 +22,31 @@
       >
         <a-menu-item key="/">
           <desktop-outlined style="font-size: 16px"/>
-          <span style="font-size: 16px; font-weight: 500; color: white">{{ currentLanguage.menu.newTransfer }}</span>
+          <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.newTransfer') }}</span>
         </a-menu-item>
         
-        <!-- <a-sub-menu key="sub1" v-if="!hideMyTransferMenu"> -->
         <a-sub-menu key="sub1">
           <template #title>
             <span>
               <SwapOutlined style="font-size: 18px"/>
-              <span style="font-size: 16px; font-weight: 500; color: white">{{ currentLanguage.menu.myTransfer }}</span>
+              <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.myTransfer') }}</span>
             </span>
           </template>
           <a-menu-item key="/transfer/pending">
             <UndoOutlined spin style="font-size: 18px"/>
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.pending }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
           </a-menu-item>
           <a-menu-item key="/transfer/authorized">
             <CheckCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.authorized }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
           </a-menu-item>
           <a-menu-item key="/transfer/rejected">
             <CloseCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.rejected }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
           </a-menu-item>
           <a-menu-item key="/transfer/deleted">
             <DeleteOutlined style="font-size: 18px"/>
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.deleted }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
           </a-menu-item>
         </a-sub-menu>
         
@@ -63,49 +58,47 @@
           <template #title>
             <span>
               <AuditOutlined style="font-size: 18px" />
-              <span style="font-size: 16px; font-weight: 500; color: white">{{ currentLanguage.menu.authorize }}</span>
+              <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorize') }}</span>
             </span>
           </template>
-          <!-- Approve L1 - แสดงเฉพาะ checker ที่มี dep_code เป็น LVB0100160 -->
           <a-menu-item 
             key="/authorization/level1" 
             v-if="showApproveL1Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.authorization_level1 }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level1') }}</span>
           </a-menu-item>
           <a-menu-item 
             key="/authorized/level1" 
             v-if="showApproveL1Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.authorized_level1 }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level1') }}</span>
           </a-menu-item>
-          <!-- Approve L2 - แสดงเฉพาะ checker ที่มี dep_code เป็น LVB0100160 -->
           <a-menu-item 
             key="/authorization/level2" 
             v-if="showApproveL2Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.authorization_level2 }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level2') }}</span>
           </a-menu-item>
           <a-menu-item 
             key="/authorized/level2" 
             v-if="showApproveL2Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 15px; font-weight: 500; color: white">{{ currentLanguage.menu.authorized_level2 }}</span>
+            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level2') }}</span>
           </a-menu-item>
         </a-sub-menu>
         
         <a-menu-item key="/transaction/history">
           <UnorderedListOutlined style="font-size: 18px" />
-          <span style="font-size: 16px; font-weight: 500; color: white">{{ currentLanguage.menu.transactions }}</span>
+          <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.transactions') }}</span>
         </a-menu-item>
         
         <a-menu-item key="/reports">
           <file-outlined style="font-size: 18px" />
-          <span style="font-size: 16px; font-weight: 500; color: white">{{ currentLanguage.menu.reports }}</span>
+          <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.reports') }}</span>
         </a-menu-item>
       </a-menu>
     </a-layout-sider>
@@ -123,8 +116,7 @@
             </div>
             <div class="title-content">
               <h2 class="page-title">{{ currentPageTitle }}</h2>
-              <!-- <p class="page-subtitle">{{ authStore.userRole }} | {{ authStore.userBranch }}</p> -->
-              <p class="page-subtitle">| {{ authStore.userBranch }}</p>
+              <p class="page-subtitle">{{ userRoleText }} | {{ branchText }}</p>
             </div>
           </div>
         </div>
@@ -135,9 +127,7 @@
             <a-dropdown :trigger="['click']" placement="bottomRight">
               <div class="language-trigger">
                 <div class="language-flag">
-                  <span v-if="currentLanguage.code === 'th'">🇹🇭</span>
-                  <span v-else-if="currentLanguage.code === 'en'">🇺🇸</span>
-                  <span v-else-if="currentLanguage.code === 'lo'">🇱🇦</span>
+                  <span>{{ currentLanguage.flag }}</span>
                 </div>
                 <span class="language-name">{{ currentLanguage.name }}</span>
                 <DownOutlined class="dropdown-arrow" />
@@ -145,30 +135,13 @@
               <template #overlay>
                 <a-menu class="language-menu" @click="handleLanguageChange">
                   <a-menu-item 
-                    key="th" 
-                    :class="{ 'menu-item-active': currentLanguage.code === 'th' }"
+                    v-for="lang in availableLanguages" 
+                    :key="lang.code"
+                    :class="{ 'menu-item-active': currentLang === lang.code }"
                   >
                     <span class="language-option">
-                      <span class="flag">🇹🇭</span>
-                      <span class="name">ไทย</span>
-                    </span>
-                  </a-menu-item>
-                  <a-menu-item 
-                    key="en" 
-                    :class="{ 'menu-item-active': currentLanguage.code === 'en' }"
-                  >
-                    <span class="language-option">
-                      <span class="flag">🇺🇸</span>
-                      <span class="name">English</span>
-                    </span>
-                  </a-menu-item>
-                  <a-menu-item 
-                    key="lo" 
-                    :class="{ 'menu-item-active': currentLanguage.code === 'lo' }"
-                  >
-                    <span class="language-option">
-                      <span class="flag">🇱🇦</span>
-                      <span class="name">ລາວ</span>
+                      <span class="flag">{{ lang.flag }}</span>
+                      <span class="name">{{ lang.name }}</span>
                     </span>
                   </a-menu-item>
                 </a-menu>
@@ -197,7 +170,7 @@
                 </div>
                 <div class="user-info">
                   <div class="user-name">{{ authStore.userName }}</div>
-                  <div class="user-role">{{ authStore.userRole }}</div>
+                  <div class="user-role">{{ userRoleText }}</div>
                 </div>
                 <DownOutlined class="dropdown-arrow" />
               </div>
@@ -207,20 +180,20 @@
                     <template #icon>
                       <UserOutlined />
                     </template>
-                    <span>{{ currentLanguage.menu.profile }}</span>
+                    <span>{{ $t('app.menu.profile') }}</span>
                   </a-menu-item>
                   <a-menu-item key="settings" @click="handleSettings">
                     <template #icon>
                       <SettingOutlined />
                     </template>
-                    <span>{{ currentLanguage.menu.settings }}</span>
+                    <span>{{ $t('app.menu.settings') }}</span>
                   </a-menu-item>
                   <a-menu-divider />
                   <a-menu-item key="logout" @click="handleLogout" class="logout-item">
                     <template #icon>
                       <LogoutOutlined />
                     </template>
-                    <span>{{ currentLanguage.menu.logout }}</span>
+                    <span>{{ $t('app.menu.logout') }}</span>
                   </a-menu-item>
                 </a-menu>
               </template>
@@ -258,18 +231,28 @@
         class="footer" 
         style="text-align: center; flex-shrink: 0;"
       >
-        {{ currentLanguage.footer }}
+        {{ $t('app.footer') }}
       </a-layout-footer>
     </a-layout>
   </a-layout>
+  <ProfileModal
+    v-if="authStore.isAuthenticated"
+    v-model:visible="showProfileModal"
+    :user="authStore.userInfo"
+    :title="$t('app.user.profile')"
+    @edit="handleEditProfile"
+    @changePassword="handleChangePassword"
+  />
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { message } from 'ant-design-vue';
 import { useAuthStore } from './stores/auth';
 import Login from './views/Login.vue';
+import ProfileModal from './components/common/ProfileModal.vue';
 import { 
   UserOutlined, 
   LogoutOutlined,
@@ -286,15 +269,36 @@ import {
   DeleteOutlined
 } from '@ant-design/icons-vue';
 
+const { t, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
 
-// ตัวแปรและฟังก์ชันอื่นๆ
 const collapsed = ref(false);
 const selectedKeys = ref([route.path]);
-const currentLang = ref(localStorage.getItem('language') || 'en');
-const specialDepCode = import.meta.env.VITE_SPECIAL_DEP_CODE
+
+
+const showProfileModal = ref(false);
+
+const handleProfile = () => {
+  showProfileModal.value = true;
+};
+
+const currentLang = computed({
+  get: () => locale.value,
+  set: (value) => {
+    // ตรวจสอบว่าภาษาที่จะตั้งค่าถูกต้องหรือไม่
+    const validLanguages = ['en', 'vn'];
+    if (validLanguages.includes(value)) {
+      locale.value = value;
+      localStorage.setItem('language', value);
+    } else {
+      console.error(`Attempted to set invalid language: ${value}`);
+    }
+  }
+});
+
+const specialDepCode = import.meta.env.VITE_SPECIAL_DEP_CODE;
 
 // 🔥 ใช้ computed properties จาก auth store โดยตรง
 const currentUser = computed(() => authStore.userInfo);
@@ -311,13 +315,8 @@ const showAuthorizeMenu = computed(() => {
   return userRole.value.toLowerCase() === 'checker';
 });
 
-// const showApproveL1Menu = computed(() => {
-//   return userRole.value.toLowerCase() === 'checker' &&
-//          userDepCode.value !== specialDepCode;
-// });
 const showApproveL1Menu = computed(() => {
-  return userRole.value.toLowerCase() === 'checker'
-        
+  return userRole.value.toLowerCase() === 'checker';
 });
 
 const showApproveL2Menu = computed(() => {
@@ -325,131 +324,110 @@ const showApproveL2Menu = computed(() => {
          userDepCode.value === specialDepCode;
 });
 
-const hideMyTransferMenu = computed(() => {
-  return userRole.value.toLowerCase() === 'checker' && 
-         userDepCode.value === specialDepCode; 
+// ใช้ computed properties สำหรับภาษา
+const currentLanguage = computed(() => {
+  const langCode = currentLang.value;
+  
+  // ตรวจสอบว่าภาษานี้มีอยู่ในระบบหรือไม่
+  const availableCodes = ['en', 'vn'];
+  
+  if (!availableCodes.includes(langCode)) {
+    console.warn(`Language code '${langCode}' is not available, falling back to 'en'`);
+    currentLang.value = 'en';
+  }
+  
+  return {
+    code: currentLang.value,
+    name: t(`app.language.${currentLang.value}.name`),
+    flag: t(`app.language.${currentLang.value}.flag`)
+  };
 });
 
-// ข้อมูลภาษา
-const languages = {
-  th: {
-    code: 'th',
-    name: 'English',
-    headerTitle: 'Counter Transfer Money',
-    role: 'Teller',
-    branch: 'Vientiane Branch',
-    menu: {
-      dashboard: 'Dashboard',
-      newTransfer: 'New Transfer',
-      myTransfer: 'My Transfers',
-      pending: 'Pending',
-      authorized: 'Authorized',
-      rejected: 'Rejected',
-      deleted: 'Deleted',
-      authorize: 'Authorize Transfer',
-      authorization_level1: 'Authorization DEP',
-      authorized_level1: 'Authorized DEP',
-      authorization_level2: 'Authorization',
-      authorized_level2: 'Authorized',
-      transactions: 'Transactions',
-      reports: 'Reports',
-      profile: 'Profile',
-      settings: 'Settings',
-      logout: 'Logout'
-    },
-    footer: 'Lao Viet Bank ©2024 Created by Your Team'
-  },
-  en: {
+const availableLanguages = computed(() => [
+  {
     code: 'en',
-    name: 'English',
-    headerTitle: 'Counter Transfer Money',
-    role: 'Teller',
-    branch: 'Vientiane Branch',
-    menu: {
-      dashboard: 'Dashboard',
-      newTransfer: 'New Transfer',
-      myTransfer: 'My Transfers',
-      pending: 'Pending',
-      authorized: 'Authorized',
-      rejected: 'Rejected',
-      deleted: 'Deleted',
-      authorize: 'Authorize Transfer',
-      authorization_level1: 'Authorization DEP',
-      authorized_level1: 'Authorized DEP',
-      authorization_level2: 'Authorization',
-      authorized_level2: 'Authorized',
-      transactions: 'Transactions',
-      reports: 'Reports',
-      profile: 'Profile',
-      settings: 'Settings',
-      logout: 'Logout'
-    },
-    footer: 'Lao Viet Bank ©2024 Created by Your Team'
+    name: t('app.language.en.name'),
+    flag: t('app.language.en.flag')
   },
-  lo: {
-    code: 'lo',
-    name: 'English',
-    headerTitle: 'Counter Transfer Money',
-    role: 'Teller',
-    branch: 'Vientiane Branch',
-    menu: {
-      dashboard: 'Dashboard',
-      newTransfer: 'New Transfer',
-      myTransfer: 'My Transfers',
-      pending: 'Pending',
-      authorized: 'Authorized',
-      rejected: 'Rejected',
-      deleted: 'Deleted',
-      authorize: 'Authorize Transfer',
-      authorization_level1: 'Authorization DEP',
-      authorized_level1: 'Authorized DEP',
-      authorization_level2: 'Authorization',
-      authorized_level2: 'Authorized',
-      transactions: 'Transactions',
-      reports: 'Reports',
-      profile: 'Profile',
-      settings: 'Settings',
-      logout: 'Logout'
-    },
-    footer: 'Lao Viet Bank ©2024 Created by Your Team'
+  {
+    code: 'vn',
+    name: t('app.language.vn.name'),
+    flag: t('app.language.vn.flag')
   }
-};
+]);
 
-const currentLanguage = computed(() => {
-  return languages[currentLang.value] || languages.en;
+// ใช้ computed properties สำหรับข้อความต่างๆ
+const userRoleText = computed(() => {
+  const role = userRole.value.toLowerCase();
+  
+  // ตรวจสอบว่ามีการแปลสำหรับ role นี้หรือไม่
+  const validRoles = ['teller', 'checker', 'admin', 'supervisor'];
+  
+  if (validRoles.includes(role)) {
+    return t(`app.roles.${role}`, role.toUpperCase());
+  } else {
+    // ถ้าไม่พบการแปล ให้แสดง role เดิมเป็นตัวพิมพ์ใหญ่
+    return role.toUpperCase();
+  }
+});
+
+const branchText = computed(() => {
+  // แปลงชื่อสาขาให้เหมาะกับภาษา
+  const branch = userBranch.value;
+  
+  // ตรวจสอบว่ามีการตั้งค่าภาษาในระบบหรือไม่
+  if (!branch) return '';
+  
+  if (currentLang.value === 'vn') {
+    // ถ้าเป็นภาษาเวียดนาม ให้เปลี่ยน BRANCH เป็น CHI NHÁNH
+    return branch.replace('BRANCH', 'CHI NHÁNH');
+  }
+  
+  // ถ้าเป็นภาษาอังกฤษหรือภาษาอื่น ให้ใช้ตามเดิม
+  return branch;
 });
 
 // Page title based on route
 const currentPageTitle = computed(() => {
   const routeTitles = {
-    '/': currentLanguage.value.menu.newTransfer,
-    '/transfer/pending': currentLanguage.value.menu.pending,
-    '/transfer/authorized': currentLanguage.value.menu.authorized,
-    '/transfer/rejected': currentLanguage.value.menu.rejected,
-    '/transfer/deleted': currentLanguage.value.menu.deleted,
-    '/authorization/level1': currentLanguage.value.menu.authorization_level1,
-    '/authorized/level1': currentLanguage.value.menu.authorized_level1,
-    '/authorization/level2': currentLanguage.value.menu.authorization_level2,
-    '/authorized/level2': currentLanguage.value.menu.authorized_level2,
-    '/transaction/history': currentLanguage.value.menu.transactions,
-    '/reports': currentLanguage.value.menu.reports
+    '/': t('app.menu.newTransfer'),
+    '/transfer/pending': t('app.menu.pending'),
+    '/transfer/authorized': t('app.menu.authorized'),
+    '/transfer/rejected': t('app.menu.rejected'),
+    '/transfer/deleted': t('app.menu.deleted'),
+    '/authorization/level1': t('app.menu.authorization_level1'),
+    '/authorized/level1': t('app.menu.authorized_level1'),
+    '/authorization/level2': t('app.menu.authorization_level2'),
+    '/authorized/level2': t('app.menu.authorized_level2'),
+    '/transaction/history': t('app.menu.transactions'),
+    '/reports': t('app.menu.reports')
   };
-  return routeTitles[route.path] || currentLanguage.value.headerTitle;
+  
+  return routeTitles[route.path] || t('app.header.title');
 });
 
 // ตรวจสอบ authentication เมื่อ component mounted
 onMounted(() => {
   authStore.initializeAuth();
-  console.log('App mounted - Auth state:', {
-    isAuthenticated: authStore.isAuthenticated,
-    user: currentUser.value,
-    role: userRole.value,
-    depCode: userDepCode.value,
-    branch: userBranch.value
-  });
   
   // ตั้งค่า selectedKeys เริ่มต้น
   selectedKeys.value = [route.path];
+  
+  // อ่านค่าภาษาจาก localStorage
+  const savedLang = localStorage.getItem('language');
+  
+  // ตรวจสอบว่าภาษาที่บันทึกไว้ถูกต้องหรือไม่
+  const validLanguages = ['en', 'vn'];
+  
+  if (savedLang && validLanguages.includes(savedLang)) {
+    currentLang.value = savedLang;
+  } else {
+    // ถ้าไม่พบหรือไม่ถูกต้อง ให้ตั้งค่าเป็นภาษาอังกฤษ
+    currentLang.value = 'en';
+    localStorage.setItem('language', 'en');
+  }
+  
+  console.log('App mounted - Language:', currentLang.value);
   
   // เพิ่มการตรวจสอบเมื่อ mounted
   if (authStore.isAuthenticated && route.path === '/login') {
@@ -461,19 +439,10 @@ onMounted(() => {
 
 // Watch route changes
 watch(() => route.path, (newPath) => {
-  console.log('Route changed to:', newPath);
-  console.log('Auth state during route change:', {
-    isAuthenticated: authStore.isAuthenticated,
-    user: currentUser.value,
-    role: userRole.value,
-    depCode: userDepCode.value
-  });
-  
   selectedKeys.value = [newPath];
   
   // ถ้าไม่ใช่ authenticated และไม่ได้อยู่ที่หน้า login ให้ redirect ไป login
   if (!authStore.isAuthenticated && newPath !== '/login') {
-    console.log('Not authenticated, redirecting to login');
     nextTick(() => {
       router.push('/login');
     });
@@ -483,31 +452,34 @@ watch(() => route.path, (newPath) => {
 // 🔥 สำคัญ: Watch สำหรับการเปลี่ยนแปลงใน user data
 watch(() => authStore.user, (newUser) => {
   console.log('User data changed in App.vue:', newUser);
-  // เมื่อ user data เปลี่ยนให้ force update component
 }, { deep: true });
 
 const handleMenuClick = ({ key }) => {
-  console.log('Menu clicked:', key);
   router.push(key);
 };
 
 const handleLanguageChange = ({ key }) => {
+  // ตรวจสอบว่าภาษาที่จะเปลี่ยนมีอยู่จริงหรือไม่
+  const validLanguages = ['en', 'vn'];
+  
+  if (!validLanguages.includes(key)) {
+    console.error(`Invalid language code: ${key}`);
+    message.error('Invalid language selection');
+    return;
+  }
+  
   currentLang.value = key;
-  localStorage.setItem('language', key);
-  message.success(`Language changed to ${languages[key].name}`);
-};
-
-const handleProfile = () => {
-  message.info('Profile page coming soon...');
+  const languageName = availableLanguages.value.find(l => l.code === key)?.name || key;
+  message.success(t('app.messages.languageChanged', { language: languageName }));
 };
 
 const handleSettings = () => {
-  message.info('Settings page coming soon...');
+  message.info(t('app.messages.comingSoon', { feature: t('app.user.settings') }));
 };
 
 const handleLogout = () => {
   authStore.logout();
-  message.success(currentLanguage.value.menu.logout);
+  message.success(t('app.messages.logoutSuccess'));
   
   // ใช้ setTimeout เพื่อให้แน่ใจว่า store อัปเดตแล้ว
   setTimeout(() => {
@@ -596,7 +568,7 @@ defineExpose({
   justify-content: space-between !important;
   border-bottom: 1px solid #e2e8f0 !important;
   box-shadow: 0 2px 10px rgba(10, 20, 110, 0.08) !important;
-  height: 80px !important;
+  height: 65px !important;
   flex-shrink: 0;
 }
 
@@ -616,10 +588,10 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   background: linear-gradient(135deg, #0A146E 0%, #1890ff 100%);
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: 0 4px 12px rgba(10, 20, 110, 0.2);
 }
 
@@ -635,7 +607,7 @@ defineExpose({
 
 .page-title {
   margin: 0 !important;
-  font-size: 22px !important;
+  font-size: 15px !important;
   font-weight: 700 !important;
   color: #0A146E !important;
   line-height: 1.2;
@@ -644,7 +616,7 @@ defineExpose({
 
 .page-subtitle {
   margin: 2px 0 0 0 !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   color: #64748b !important;
   font-weight: 500;
   line-height: 1.2;
@@ -666,7 +638,7 @@ defineExpose({
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 16px;
+  padding: 0px 16px; 
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -689,7 +661,7 @@ defineExpose({
   font-size: 14px;
   font-weight: 600;
   color: #334155;
-  min-width: 50px;
+  min-width: 60px;
 }
 
 .dropdown-arrow {
@@ -749,7 +721,7 @@ defineExpose({
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px;
+  padding: 0px 16px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -919,7 +891,7 @@ defineExpose({
 @media (max-width: 768px) {
   .main-header {
     padding: 0 16px !important;
-    height: 70px !important;
+    height: 50px !important;
   }
   
   .page-title-container {
@@ -948,7 +920,7 @@ defineExpose({
   }
   
   .language-trigger {
-    padding: 6px 12px;
+    padding: 8px 12px;
   }
   
   .language-name {

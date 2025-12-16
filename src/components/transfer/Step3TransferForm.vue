@@ -1,11 +1,5 @@
 <template>
   <div class="step3-container">
-    <!-- <DebugInfo
-      :mode="mode"
-      :initial-data="initialData"
-      :form-state="formState"
-      :has-initialized="hasInitialized"
-    /> -->
     <a-form
       layout="vertical"
       :model="formState"
@@ -16,34 +10,15 @@
       <div class="header-section">
         <div class="step-indicator">
           <span class="step-number">3</span>
-          <span class="step-text">Transfer Details</span>
+          <span class="step-text">{{ $t('step3.title') }}</span>
         </div>
         <h2 class="page-title">
-          {{
-            mode === "edit"
-              ? "Edit Transfer Information"
-              : "Enter Transfer Information"
-          }}
+          {{ $t(`step3.pageTitle.${mode}`) }}
         </h2>
         <p class="page-subtitle">
-          {{
-            mode === "edit"
-              ? "Update sender details and transfer amount"
-              : "Complete sender details and transfer amount"
-          }}
+          {{ $t(`step3.pageSubtitle.${mode}`) }}
         </p>
       </div>
-
-      <!-- Edit Mode Alert -->
-      <!-- <a-alert
-        v-if="mode === 'edit'"
-        message="Editing Transfer Details"
-        description="You are updating transfer information. Changes will require re-approval."
-        type="warning"
-        show-icon
-        closable
-        class="edit-alert"
-      /> -->
 
       <!-- Main Form Grid -->
       <div class="form-grid">
@@ -53,22 +28,22 @@
             <template #title>
               <div class="section-header">
                 <user-outlined class="section-icon" />
-                <span>Sender Information</span>
+                <span>{{ $t('step3.sections.senderInfo.title') }}</span>
               </div>
             </template>
 
             <div class="compact-form">
               <a-form-item
-                label="Full Name"
+                :label="$t('step3.sections.senderInfo.fields.fullName.label')"
                 name="SENDER_NAME"
                 :rules="[
-                  { required: true, message: 'Please enter sender name' },
+                  { required: true, message: $t('step3.validation.required.senderName') },
                 ]"
                 class="form-item"
               >
                 <a-input
                   v-model:value="formState.SENDER_NAME"
-                  placeholder="Enter sender full name"
+                  :placeholder="$t('step3.sections.senderInfo.fields.fullName.placeholder')"
                   size="large"
                   class="custom-input"
                 >
@@ -81,68 +56,59 @@
               <a-row :gutter="[12, 12]">
                 <a-col :span="12">
                   <a-form-item
-                    label="Nationality"
+                    :label="$t('step3.sections.senderInfo.fields.nationality.label')"
                     name="SENDER_NATIONALITY"
                     :rules="[
-                      { required: true, message: 'Please select nationality' },
+                      { required: true, message: $t('step3.sections.senderInfo.fields.nationality.label') + ' ' + $t('form.validation.required') },
                     ]"
                     class="form-item"
                   >
                     <a-select
                       v-model:value="formState.SENDER_NATIONALITY"
-                      placeholder="Select nationality"
+                      :placeholder="$t('step3.sections.senderInfo.fields.nationality.placeholder')"
                       size="large"
                       class="custom-select"
                     >
                       <a-select-option value="VN">
-                        <span class="flag">🇻🇳</span> VN
+                        <span class="flag">🇻🇳</span> {{ $t('step3.nationalities.VN') }}
                       </a-select-option>
-                      <!-- <a-select-option value="TH">
-                        <span class="flag">🇹🇭</span> TH
-                      </a-select-option> -->
                       <a-select-option value="LA">
-                        <span class="flag">🇱🇦</span> LA
+                        <span class="flag">🇱🇦</span> {{ $t('step3.nationalities.LA') }}
                       </a-select-option>
-                      <!-- <a-select-option value="OTHER">
-                        <span class="flag">🌍</span> Other
-                      </a-select-option> -->
                     </a-select>
                   </a-form-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-item
-                    label="ID Type"
+                    :label="$t('step3.sections.senderInfo.fields.idType.label')"
                     name="SENDER_IDENTITY_TYPE"
                     :rules="[
-                      { required: true, message: 'Please select ID type' },
+                      { required: true, message: $t('step3.sections.senderInfo.fields.idType.label') + ' ' + $t('form.validation.required') },
                     ]"
                     class="form-item"
                   >
                     <a-select
                       v-model:value="formState.SENDER_IDENTITY_TYPE"
-                      placeholder="Select ID type"
+                      :placeholder="$t('step3.sections.senderInfo.fields.idType.placeholder')"
                       size="large"
                       class="custom-select"
                     >
-                      <a-select-option value="ID">ID Card</a-select-option>
-                      <a-select-option value="PP">Passport</a-select-option>
-                      <!-- <a-select-option value="DL"
-                        >Driver License</a-select-option
-                      > -->
+                      <a-select-option value="ID">{{ $t('step3.idTypes.ID') }}</a-select-option>
+                      <a-select-option value="PP">{{ $t('step3.idTypes.PP') }}</a-select-option>
                     </a-select>
                   </a-form-item>
                 </a-col>
               </a-row>
 
               <a-form-item
-                label="ID Number"
+                :label="$t('step3.sections.senderInfo.fields.idNumber.label')"
                 name="SENDER_IDENTITY_NO"
-                :rules="[{ required: true, message: 'Please enter ID number' }]"
+                :rules="[{ required: true, message: $t('step3.sections.senderInfo.fields.idNumber.label') + ' ' + $t('form.validation.required') }]"
                 class="form-item"
               >
                 <a-input
                   v-model:value="formState.SENDER_IDENTITY_NO"
-                  placeholder="Enter ID number"
+                  :placeholder="$t('step3.sections.senderInfo.fields.idNumber.placeholder')"
                   size="large"
                   class="custom-input"
                 >
@@ -155,13 +121,13 @@
               <a-row :gutter="[12, 12]">
                 <a-col :span="12">
                   <a-form-item
-                    label="Date of Birth"
+                    :label="$t('step3.sections.senderInfo.fields.dateOfBirth.label')"
                     name="SENDER_DOB"
                     class="form-item"
                   >
                     <a-date-picker
                       v-model:value="formState.SENDER_DOB"
-                      placeholder="DOB"
+                      :placeholder="$t('step3.sections.senderInfo.fields.dateOfBirth.placeholder')"
                       size="large"
                       class="custom-datepicker"
                       format="YYYY-MM-DD"
@@ -169,10 +135,14 @@
                   </a-form-item>
                 </a-col>
                 <a-col :span="12">
-                  <a-form-item label="Sender No" name="SENDER_NO" class="form-item">
+                  <a-form-item 
+                    :label="$t('step3.sections.senderInfo.fields.senderNo.label')" 
+                    name="SENDER_NO" 
+                    class="form-item"
+                  >
                     <a-input
                       v-model:value="formState.SENDER_NO"
-                      placeholder="Sender No"
+                      :placeholder="$t('step3.sections.senderInfo.fields.senderNo.placeholder')"
                       size="large"
                       class="custom-input"
                     >
@@ -185,13 +155,13 @@
               </a-row>
 
               <a-form-item
-                label="Address"
+                :label="$t('step3.sections.senderInfo.fields.address.label')"
                 name="SENDER_ADDRESS"
                 class="form-item"
               >
                 <a-textarea
                   v-model:value="formState.SENDER_ADDRESS"
-                  placeholder="Sender address"
+                  :placeholder="$t('step3.sections.senderInfo.fields.address.placeholder')"
                   :rows="2"
                   class="custom-textarea"
                   show-count
@@ -209,7 +179,7 @@
             <template #title>
               <div class="section-header">
                 <dollar-circle-outlined class="section-icon" />
-                <span>Transfer Amount</span>
+                <span>{{ $t('step3.sections.transferAmount.title') }}</span>
               </div>
             </template>
 
@@ -217,16 +187,16 @@
               <a-row :gutter="[12, 12]">
                 <a-col :span="12">
                   <a-form-item
-                    label="Send Amount"
+                    :label="$t('step3.sections.transferAmount.fields.sendAmount.label')"
                     name="SENDING_AMOUNT"
                     :rules="[
-                      { required: true, message: 'Please enter amount' },
+                      { required: true, message: $t('step3.validation.required.sendAmount') },
                     ]"
                     class="form-item"
                   >
                     <a-input-number
                       v-model:value="formState.SENDING_AMOUNT"
-                      placeholder="0.00"
+                      :placeholder="$t('step3.sections.transferAmount.fields.sendAmount.placeholder')"
                       size="large"
                       :min="1"
                       :precision="2"
@@ -252,16 +222,16 @@
                 </a-col>
                 <a-col :span="12">
                   <a-form-item
-                    label="Payout Amount"
+                    :label="$t('step3.sections.transferAmount.fields.payoutAmount.label')"
                     name="PAYOUT_AMOUNT"
                     :rules="[
-                      { required: true, message: 'Please enter payout amount' },
+                      { required: true, message: $t('step3.sections.transferAmount.fields.payoutAmount.label') + ' ' + $t('form.validation.required') },
                     ]"
                     class="form-item"
                   >
                     <a-input-number
                       v-model:value="formState.PAYOUT_AMOUNT"
-                      placeholder="0"
+                      :placeholder="$t('step3.sections.transferAmount.fields.payoutAmount.placeholder')"
                       size="large"
                       :min="1"
                       :precision="0"
@@ -279,16 +249,16 @@
               <a-row :gutter="[12, 12]">
                 <a-col :span="12">
                   <a-form-item
-                    label="Exchange Rate"
+                    :label="$t('step3.sections.transferAmount.fields.exchangeRate.label')"
                     name="FX_RATE"
                     :rules="[
-                      { required: true, message: 'Please enter exchange rate' },
+                      { required: true, message: $t('step3.validation.required.exchangeRate') },
                     ]"
                     class="form-item"
                   >
                     <a-input-number
                       v-model:value="formState.FX_RATE"
-                      placeholder="0.0000"
+                      :placeholder="$t('step3.sections.transferAmount.fields.exchangeRate.placeholder')"
                       size="large"
                       :min="0"
                       :precision="4"
@@ -296,20 +266,22 @@
                       @change="calculatePayoutAmount"
                     />
                     <div class="rate-info">
-                      1 {{ formState.SENDING_CURRENCY }} =
-                      {{ formState.FX_RATE || "0.0000" }} VND
+                      {{ $t('step3.sections.transferAmount.fields.exchangeRate.info', { 
+                        currency: formState.SENDING_CURRENCY, 
+                        rate: formState.FX_RATE || "0.0000" 
+                      }) }}
                     </div>
                   </a-form-item>
                 </a-col>
                 <a-col :span="12">
                   <a-form-item
-                    label="Service Charge"
+                    :label="$t('step3.sections.transferAmount.fields.serviceCharge.label')"
                     name="CHARGE"
                     class="form-item"
                   >
                     <a-input-number
                       v-model:value="formState.CHARGE"
-                      placeholder="0.00"
+                      :placeholder="$t('step3.sections.transferAmount.fields.serviceCharge.placeholder')"
                       size="large"
                       :min="0"
                       :precision="2"
@@ -330,30 +302,21 @@
             <template #title>
               <div class="section-header">
                 <info-circle-outlined class="section-icon" />
-                <span>Additional Information</span>
+                <span>{{ $t('step3.sections.additionalInfo.title') }}</span>
               </div>
             </template>
 
             <div class="compact-form">
               <a-row :gutter="[12, 12]">
                 <a-col :span="12">
-                  <a-form-item label="Purpose" name="PURPOSE" class="form-item">
-                    <!-- <a-select
-                      v-model:value="formState.PURPOSE"
-                      placeholder="Select purpose"
-                      size="large"
-                      class="custom-select"
-                    >
-                      <a-select-option value="12335"
-                        >Family Support</a-select-option
-                      >
-                      <a-select-option value="12336">Education</a-select-option>
-                      <a-select-option value="12337">Business</a-select-option>
-                      <a-select-option value="12338">Other</a-select-option>
-                    </a-select> -->
+                  <a-form-item 
+                    :label="$t('step3.sections.additionalInfo.fields.purpose.label')" 
+                    name="PURPOSE" 
+                    class="form-item"
+                  >
                     <a-input
                       v-model:value="formState.PURPOSE"
-                      placeholder="Family support, Investment, Education fee"
+                      :placeholder="$t('step3.sections.additionalInfo.fields.purpose.placeholder')"
                       size="large"
                     />
                   </a-form-item>
@@ -381,10 +344,14 @@
                 </a-col>
               </a-row>
 
-              <a-form-item label="Remarks" name="REMARK" class="form-item">
+              <a-form-item 
+                :label="$t('step3.sections.additionalInfo.fields.remarks.label')" 
+                name="REMARK" 
+                class="form-item"
+              >
                 <a-textarea
                   v-model:value="formState.REMARK"
-                  placeholder="Additional remarks (optional)"
+                  :placeholder="$t('step3.sections.additionalInfo.fields.remarks.placeholder')"
                   :rows="2"
                   class="custom-textarea"
                   :maxlength="200"
@@ -407,7 +374,7 @@
               class="back-btn"
             >
               <arrow-left-outlined />
-              Back to {{ mode === "edit" ? "Account Edit" : "Verification" }}
+              {{ $t('step3.buttons.back', { type: mode === "edit" ? "Account Edit" : "Verification" }) }}
             </a-button>
           </a-col>
           <a-col :span="12">
@@ -418,7 +385,10 @@
               html-type="submit"
               class="submit-btn"
             >
-              {{ mode === "edit" ? "Update & Review" : "Review Transfer" }}
+              {{ mode === "edit" 
+                ? $t('step3.buttons.submit.edit')
+                : $t('step3.buttons.submit.create')
+              }}
               <arrow-right-outlined />
             </a-button>
           </a-col>
@@ -459,6 +429,15 @@ const props = defineProps({
 const emit = defineEmits(["submit", "back"]);
 
 const transferStore = useTransferStore();
+
+// const serviceTypes = computed(() => ({
+//   '1': t('step3.serviceTypes.1'),
+//   '2': t('step3.serviceTypes.2'),
+//   '3': t('step3.serviceTypes.3'),
+//   '4': t('step3.serviceTypes.4'),
+//   '5': t('step3.serviceTypes.5'),
+//   '6': t('step3.serviceTypes.6')
+// }))
 
 const formState = ref({
   SENDER_NAME: "",
@@ -739,7 +718,7 @@ function handleSubmit() {
 }
 
 .page-title {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   color: #0a146e;
   margin: 0 0 4px 0;
