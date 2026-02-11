@@ -64,7 +64,6 @@ const exportColumns = ref([
   { key: 'status', title: 'Status' },
   { key: 'created_at', title: 'Created Date' },
   { key: 'completed_at', title: 'Completed Date' },
-  // เพิ่มคอลัมน์อื่นๆ ตามต้องการ
 ])
 
 const pageTitle = computed(() => {

@@ -55,51 +55,66 @@
       </div>
 
       <div class="step-content">
-        <!-- Step 1: Bank Selection -->
+        <!-- Step 0: Select Sender Account -->
         <div v-show="currentStep === 0" class="step-panel">
+          <div class="panel-header">
+            <h2>{{ $t('transfer.create.panels.step0.title') }}</h2>
+            <p>{{ $t('transfer.create.panels.step0.subtitle') }}</p>
+          </div>
+          <Step0SenderAccount 
+            @next="handleAccountSelected" 
+            @cancel="handleCancel"
+          />
+        </div>
+        <!-- Step 1: Bank Selection -->
+        <div v-show="currentStep === 1" class="step-panel">
           <div class="panel-header">
             <h2>{{ $t('transfer.create.panels.step1.title') }}</h2>
             <p>{{ $t('transfer.create.panels.step1.subtitle') }}</p>
           </div>
           <Step1BankSelection 
             @next="handleBankSelected" 
-            @cancel="handleCancel"
+            @back="currentStep = 0"
+            :initialData="transferStore.step0"
           />
         </div>
 
         <!-- Step 2: Account Verification -->
-        <div v-show="currentStep === 1" class="step-panel">
+        <div v-show="currentStep === 2" class="step-panel">
           <div class="panel-header">
             <h2>{{ $t('transfer.create.panels.step2.title') }}</h2>
             <p>{{ $t('transfer.create.panels.step2.subtitle') }}</p>
           </div>
           <Step2AccountVerification 
             @next="handleAccountVerified" 
-            @back="currentStep = 0"
+            @back="currentStep = 1"
           />
         </div>
 
         <!-- Step 3: Transfer Details -->
-        <div v-show="currentStep === 2" class="step-panel">
+        <div v-show="currentStep === 3" class="step-panel">
           <div class="panel-header">
             <h2>{{ $t('transfer.create.panels.step3.title') }}</h2>
             <p>{{ $t('transfer.create.panels.step3.subtitle') }}</p>
           </div>
           <Step3TransferForm 
             @submit="handleSubmit" 
-            @back="currentStep = 1"
+            @back="currentStep = 2"
+            :senderAccountData="transferStore.step0.selectedAccount"
           />
         </div>
 
         <!-- Step 4: Summary -->
-        <div v-show="currentStep === 3" class="step-panel">
+        <div v-show="currentStep === 4" class="step-panel">
           <div class="panel-header">
             <h2>{{ $t('transfer.create.panels.step4.title') }}</h2>
             <p>{{ $t('transfer.create.panels.step4.subtitle') }}</p>
           </div>
           <TransferSummary 
             @confirm="handleConfirm" 
-            @back="currentStep = 2"
+            @back="currentStep = 3"
+            :senderAccountData="transferStore.step0.selectedAccount"
+            :customerInfo="transferStore.step0.customerInfo"
           />
         </div>
       </div>
@@ -130,30 +145,27 @@ import {
   BankFilled,
   SafetyCertificateFilled,
   DollarCircleFilled,
-  FileDoneOutlined
+  FileDoneOutlined,
+  UserOutlined
 } from '@ant-design/icons-vue'
 import { useTransferStore } from '../stores/transfer'
+import Step0SenderAccount from '../components/transfer/Step0SenderAccount.vue'
 import Step1BankSelection from '../components/transfer/Step1BankSelection.vue'
 import Step2AccountVerification from '../components/transfer/Step2AccountVerification.vue'
 import Step3TransferForm from '../components/transfer/Step3TransferForm.vue'
 import TransferSummary from '../components/transfer/TransferSummary.vue'
 
-// ใช้งาน Vue I18n
 const { t, locale } = useI18n()
 const router = useRouter()
 const transferStore = useTransferStore()
 
-// ตัวแปรสำหรับเปลี่ยนภาษา
 const currentLocale = ref(locale.value)
 
-// ฟังก์ชันเปลี่ยนภาษา
 const changeLanguage = (lang) => {
   locale.value = lang
-  // บันทึกการตั้งค่าใน localStorage
   localStorage.setItem('preferred-language', lang)
 }
 
-// อ่านค่าภาษาจาก localStorage เมื่อเริ่มต้น
 const savedLang = localStorage.getItem('preferred-language')
 if (savedLang) {
   locale.value = savedLang
@@ -169,8 +181,12 @@ const progressPercentage = computed(() => {
   return ((currentStep.value + 1) / steps.length) * 100
 })
 
-// ใช้ computed เพื่อให้อัปเดตตามภาษา
 const steps = computed(() => [
+   { 
+    titleKey: 'transfer.create.steps.senderAccount.title',
+    descriptionKey: 'transfer.create.steps.senderAccount.description',
+    icon: UserOutlined
+  },
   { 
     titleKey: 'transfer.create.steps.bankSelection.title',
     descriptionKey: 'transfer.create.steps.bankSelection.description',
@@ -193,13 +209,22 @@ const steps = computed(() => [
   }
 ])
 
+function handleAccountSelected(accountData) {
+  transferStore.saveStep0({
+    cif: accountData.cif,
+    selectedAccount: accountData.selectedAccount,
+    customerInfo: accountData.customerInfo
+  })
+  currentStep.value = 1
+}
+
 function handleBankSelected(bankData) {
   transferStore.saveStep1({
     SEND_COUNTRY: "LA",       
     RECEIVE_COUNTRY: "VN", 
     BANK_CODE: bankData.code
   })
-  currentStep.value = 1
+  currentStep.value = 2
 }
 
 function handleAccountVerified(accountData) {
@@ -217,29 +242,63 @@ function handleAccountVerified(accountData) {
     PAYOUT_CURRENCY: accountData.currency
   })
 
-  currentStep.value = 2
+  currentStep.value = 3
 }
 
 function handleSubmit(formData) {
-  transferStore.saveStep3(formData)
-  console.log("===== STEP 1 =====", JSON.stringify(transferStore.step1, null, 2))
-  console.log("===== STEP 2 =====", JSON.stringify(transferStore.step2, null, 2))
-  console.log("===== STEP 3 =====", JSON.stringify(transferStore.step3, null, 2))
-  currentStep.value = 3
+  console.log("📝 Form submitted from Step3");
+  
+  // 1. รวมข้อมูลจาก step0 เข้าไปใน formData ก่อนบันทึกลง store
+  const formDataWithStep0 = {
+    ...formData,
+    // เพิ่มข้อมูลจาก step0
+    ...(transferStore.step0.cif && { SENDER_CIF: transferStore.step0.cif }),
+    ...(transferStore.step0.selectedAccount && { 
+      SENDER_ACCOUNT: transferStore.step0.selectedAccount 
+    }),
+    ...(transferStore.step0.customerInfo && { 
+      CUSTOMER_INFO: transferStore.step0.customerInfo 
+    }),
+    
+    // หรือแยกเป็นฟิลด์เฉพาะ
+    SENDER_ACCOUNT_NO: transferStore.step0.selectedAccount?.ACC_FCC || '',
+    SENDER_ACCOUNT_NAME: transferStore.step0.customerInfo?.FULLNAME || '',
+    SENDER_ACCOUNT_CURRENCY: transferStore.step0.selectedAccount?.CCY || '',
+    SENDER_ACCOUNT_BALANCE: transferStore.step0.selectedAccount?.ACY_AVL_BAL || 0,
+    SENDER_CIF: transferStore.step0.cif || '',
+  };
+  
+  console.log("📦 Form data with step0:", formDataWithStep0);
+  
+  // 2. บันทึกลง store
+  transferStore.saveStep3(formDataWithStep0);
+  
+  // 3. แสดงข้อมูลทั้งหมดใน console
+  console.log("===== STEP 0 =====", JSON.stringify(transferStore.step0, null, 2));
+  console.log("===== STEP 1 =====", JSON.stringify(transferStore.step1, null, 2));
+  console.log("===== STEP 2 =====", JSON.stringify(transferStore.step2, null, 2));
+  console.log("===== STEP 3 =====", JSON.stringify(transferStore.step3, null, 2));
+  
+  currentStep.value = 4;
 }
 
 async function handleConfirm() {
   try {
     const user = JSON.parse(localStorage.getItem('user')) || {}
     const username = `${user.EMPNAME || 'TELLER'}${user.BRN_CODE ? ' (' + user.BRN_CODE + ')' : ''}`
+    const rawBranchCode = user.BRN_CODE || ''
+    const branchCode = rawBranchCode.replace(/\D/g, '')
 
     const finalPayload = {
+      ...transferStore.step0.selectedAccount,
       ...transferStore.step1,
       ...transferStore.step2,
       ...transferStore.step3,
       REQ_ORIGIN: "COUNTER",
       CREATE_BY: username,
-      REQ_STATUS: ""
+      REQ_STATUS: "",
+      BRANCH_CODE: branchCode,
+      branch_code: branchCode, 
     }
 
     console.log("===== FINAL PAYLOAD TO API =====")
@@ -254,7 +313,6 @@ async function handleConfirm() {
 }
 
 function handleCancel() {
-  // ถามยืนยันก่อนยกเลิก
   const confirmed = confirm(t('transfer.create.messages.confirmation.cancel'))
   if (confirmed) {
     transferStore.resetDraft()
@@ -782,3 +840,4 @@ function handleCancel() {
   }
 }
 </style>
+

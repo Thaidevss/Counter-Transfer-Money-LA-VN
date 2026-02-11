@@ -65,20 +65,85 @@ import { api } from './api'
 export const bankService = {
   async getBankList() {
     try {
+      console.log('🌐 BankService: Calling API /bank/list...')
+      
       const response = await api.get('/bank/list')
-      if (response.data && response.data.data && response.data.data.bank_list) {
-        return response.data.data.bank_list.map(bank => ({
-          code: bank.BANK_CODE,
-          name: bank.BANK_NAME,
-          fullName: bank.BANK_NAME,
-          bankNo: bank.BANK_NO,
-          logo: bank.BANK_CODE.toLowerCase()
-        }))
+      console.log('✅ BankService: API Response received')
+      console.log('📊 BankService: Response structure:', {
+        hasData: !!response.data,
+        hasDataData: !!response.data?.data,
+        isArray: Array.isArray(response.data?.data),
+        length: response.data?.data?.length
+      })
+      const bankData = response.data?.data
+      
+      if (bankData && Array.isArray(bankData)) {
+        // console.log(`✅ BankService: Processing ${bankData.length} banks`)
+        
+        const mappedBanks = bankData.map(bank => {
+          // console.log('🏦 Mapping bank:', bank)
+          return {
+            code: bank.BANK_CODE || bank.code,
+            name: bank.BANK_NAME || bank.name,
+            fullName: bank.BANK_NAME || bank.fullName || bank.name,
+            bankNo: bank.BANK_NO || bank.bankNo,
+            logo: (bank.BANK_CODE || bank.code || 'default').toLowerCase()
+          }
+        })
+        
+        console.log(`✅ BankService: Mapped ${mappedBanks.length} banks`)
+        console.log('📋 Sample mapped banks:', mappedBanks.slice(0, 3))
+        
+        return mappedBanks
       }
       
+      console.warn('⚠️ BankService: No valid bank data found')
       return []
+      
     } catch (error) {
-      console.error('Error fetching bank list:', error)
+      console.error('❌ BankService: Error fetching bank list:', error)
+      throw error
+    }
+  },
+  async getBankListDB() {
+    try {
+      console.log('🌐 BankService: Calling API /bank/list...')
+      
+      const response = await api.post('/bank/list/db')
+      console.log('✅ BankService: API Response received')
+      console.log('📊 BankService: Response structure:', {
+        hasData: !!response.data,
+        hasDataData: !!response.data?.data,
+        isArray: Array.isArray(response.data?.data),
+        length: response.data?.data?.length
+      })
+      const bankData = response.data?.data
+      
+      if (bankData && Array.isArray(bankData)) {
+        // console.log(`✅ BankService: Processing ${bankData.length} banks`)
+        
+        const mappedBanks = bankData.map(bank => {
+          // console.log('🏦 Mapping bank:', bank)
+          return {
+            code: bank.BANK_CODE || bank.code,
+            name: bank.BANK_NAME || bank.name,
+            fullName: bank.BANK_NAME || bank.fullName || bank.name,
+            bankNo: bank.BANK_NO || bank.bankNo,
+            logo: (bank.BANK_CODE || bank.code || 'default').toLowerCase()
+          }
+        })
+        
+        console.log(`✅ BankService: Mapped ${mappedBanks.length} banks`)
+        console.log('📋 Sample mapped banks:', mappedBanks.slice(0, 3))
+        
+        return mappedBanks
+      }
+      
+      console.warn('⚠️ BankService: No valid bank data found')
+      return []
+      
+    } catch (error) {
+      console.error('❌ BankService: Error fetching bank list:', error)
       throw error
     }
   }

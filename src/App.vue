@@ -22,35 +22,35 @@
       >
         <a-menu-item key="/">
           <desktop-outlined style="font-size: 16px"/>
-          <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.newTransfer') }}</span>
+          <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.newTransfer') }}</span>
         </a-menu-item>
         
         <a-sub-menu key="sub1">
           <template #title>
             <span>
               <SwapOutlined style="font-size: 18px"/>
-              <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.myTransfer') }}</span>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.myTransfer') }}</span>
             </span>
           </template>
           <a-menu-item key="/transfer/pending">
             <UndoOutlined spin style="font-size: 18px"/>
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
           </a-menu-item>
           <a-menu-item key="/transfer/authorized">
             <CheckCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
           </a-menu-item>
           <a-menu-item key="/transfer/rejected">
             <CloseCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
           </a-menu-item>
           <a-menu-item key="/transfer/deleted">
             <DeleteOutlined style="font-size: 18px"/>
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
           </a-menu-item>
         </a-sub-menu>
         
-        <!-- Authorize Transfer Menu - แสดงเฉพาะ checker -->
+        <!-- Authorize Transfer Menu - show only checker -->
         <a-sub-menu 
           key="sub2" 
           v-if="showAuthorizeMenu"
@@ -58,7 +58,7 @@
           <template #title>
             <span>
               <AuditOutlined style="font-size: 18px" />
-              <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorize') }}</span>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorize') }}</span>
             </span>
           </template>
           <a-menu-item 
@@ -66,45 +66,117 @@
             v-if="showApproveL1Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level1') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level1') }}</span>
           </a-menu-item>
           <a-menu-item 
             key="/authorized/level1" 
             v-if="showApproveL1Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level1') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level1') }}</span>
           </a-menu-item>
           <a-menu-item 
             key="/authorization/level2" 
             v-if="showApproveL2Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level2') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level2') }}</span>
           </a-menu-item>
           <a-menu-item 
             key="/authorized/level2" 
             v-if="showApproveL2Menu"
           >
             <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level2') }}</span>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level2') }}</span>
+          </a-menu-item>
+        </a-sub-menu>   
+        
+        <a-menu-item key="/upload/contact">
+          <desktop-outlined style="font-size: 18px" />
+          <span style="font-size: 12px; font-weight: 500; color: white">UPLOAD CONTACT</span>
+        </a-menu-item>
+        <!-- <a-menu-item key="/upload/contact-authorization">
+          <file-outlined style="font-size: 18px" />
+          <span style="font-size: 12px; font-weight: 500; color: white">AUTH UPLOAD CONTACT</span>
+        </a-menu-item> -->
+        <!-- Authorize Transfer Menu - show only checker -->
+        <a-sub-menu 
+          key="sub4" 
+          v-if="showAuthorizeMenu"
+        >
+          <template #title>
+            <span>
+              <AuditOutlined style="font-size: 18px" />
+              <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZE UPLOAD</span>
+            </span>
+          </template>
+          <a-menu-item 
+            key="/transfer/upload/contact-authorization" 
+          >
+            <CheckCircleOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZATION</span>
+          </a-menu-item>
+          <a-menu-item 
+            key="/transfer/upload/contact-authorized" 
+          >
+            <CheckCircleOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZED</span>
+          </a-menu-item>
+        </a-sub-menu>   
+        <a-sub-menu key="sub3">
+          <template #title>
+            <span>
+              <SwapOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">MY UPLOAD CONTACT</span>
+            </span>
+          </template>
+          <a-menu-item key="/transfer/upload/pending">
+            <UndoOutlined spin style="font-size: 18px"/>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
+          </a-menu-item>
+          <a-menu-item key="/transfer/upload/authorized">
+            <CheckCircleOutlined style="font-size: 18px"/>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
+          </a-menu-item>
+          <a-menu-item key="/transfer/upload/rejected">
+            <CloseCircleOutlined style="font-size: 18px"/>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
+          </a-menu-item>
+          <a-menu-item key="/transfer/upload/deleted">
+            <DeleteOutlined style="font-size: 18px"/>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
           </a-menu-item>
         </a-sub-menu>
-        
-        <a-menu-item key="/transaction/history">
-          <UnorderedListOutlined style="font-size: 18px" />
-          <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.transactions') }}</span>
+
+        <a-menu-item key="/transactions">
+          <OrderedListOutlined style="font-size: 18px" />
+          <span style="font-size: 12px; font-weight: 500; color: white">
+            {{ $t('app.menu.transactions') }}
+          </span>
         </a-menu-item>
-        
-        <a-menu-item key="/reports">
-          <file-outlined style="font-size: 18px" />
-          <span style="font-size: 13px; font-weight: 500; color: white">{{ $t('app.menu.reports') }}</span>
+        <a-menu-item key="/report">
+          <FileTextOutlined style="font-size: 18px" />
+          <span style="font-size: 12px; font-weight: 500; color: white">
+            REPORT
+          </span>
+        </a-menu-item>
+        <a-menu-item key="/transfer-logs">
+          <FieldTimeOutlined style="font-size: 18px" />
+          <span style="font-size: 12px; font-weight: 500; color: white">
+            TRANSFER LOGS IT
+          </span>
+        </a-menu-item>
+        <a-menu-item key="/upload-logs">
+          <FieldTimeOutlined style="font-size: 18px" />
+          <span style="font-size: 12px; font-weight: 500; color: white">
+            UPLOAD LOGS IT
+          </span>
         </a-menu-item>
       </a-menu>
     </a-layout-sider>
     
     <a-layout style="height: 100vh; overflow: hidden">
-      <!-- Header Section - ซ่อนเมื่ออยู่ที่หน้า login -->
+      <!-- Header Section Hide when show this page login -->
       <a-layout-header 
         v-if="authStore.isAuthenticated" 
         class="main-header"
@@ -225,7 +297,7 @@
         </div>
       </a-layout-content>
       
-      <!-- Footer - ซ่อนเมื่ออยู่ที่หน้า login -->
+      <!-- Footer  login -->
       <a-layout-footer 
         v-if="authStore.isAuthenticated" 
         class="footer" 
@@ -235,13 +307,19 @@
       </a-layout-footer>
     </a-layout>
   </a-layout>
-  <ProfileModal
+  <!-- <ProfileModal
     v-if="authStore.isAuthenticated"
     v-model:visible="showProfileModal"
     :user="authStore.userInfo"
     :title="$t('app.user.profile')"
     @edit="handleEditProfile"
     @changePassword="handleChangePassword"
+  /> -->
+  <ProfileModal
+    v-if="authStore.isAuthenticated"
+    v-model:visible="showProfileModal"
+    :user="authStore.userInfo"
+    :title="$t('app.user.profile')"
   />
 </template>
 
@@ -266,7 +344,8 @@ import {
   UndoOutlined,
   CloseCircleOutlined,
   AuditOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  OrderedListOutlined
 } from '@ant-design/icons-vue';
 
 const { t, locale } = useI18n();
@@ -287,7 +366,6 @@ const handleProfile = () => {
 const currentLang = computed({
   get: () => locale.value,
   set: (value) => {
-    // ตรวจสอบว่าภาษาที่จะตั้งค่าถูกต้องหรือไม่
     const validLanguages = ['en', 'vn'];
     if (validLanguages.includes(value)) {
       locale.value = value;
@@ -316,19 +394,20 @@ const showAuthorizeMenu = computed(() => {
 });
 
 const showApproveL1Menu = computed(() => {
+  // return userRole.value.toLowerCase() === 'checker' &&  userDepCode.value !== specialDepCode;
   return userRole.value.toLowerCase() === 'checker';
 });
 
 const showApproveL2Menu = computed(() => {
-  return userRole.value.toLowerCase() === 'checker' && 
-         userDepCode.value === specialDepCode;
+  // return userRole.value.toLowerCase() === 'checker' && userDepCode.value === specialDepCode;
+  return userRole.value.toLowerCase() === 'checker';
+         
 });
 
 // ใช้ computed properties สำหรับภาษา
 const currentLanguage = computed(() => {
   const langCode = currentLang.value;
   
-  // ตรวจสอบว่าภาษานี้มีอยู่ในระบบหรือไม่
   const availableCodes = ['en', 'vn'];
   
   if (!availableCodes.includes(langCode)) {
@@ -366,24 +445,18 @@ const userRoleText = computed(() => {
   if (validRoles.includes(role)) {
     return t(`app.roles.${role}`, role.toUpperCase());
   } else {
-    // ถ้าไม่พบการแปล ให้แสดง role เดิมเป็นตัวพิมพ์ใหญ่
     return role.toUpperCase();
   }
 });
 
 const branchText = computed(() => {
-  // แปลงชื่อสาขาให้เหมาะกับภาษา
   const branch = userBranch.value;
   
-  // ตรวจสอบว่ามีการตั้งค่าภาษาในระบบหรือไม่
   if (!branch) return '';
   
   if (currentLang.value === 'vn') {
-    // ถ้าเป็นภาษาเวียดนาม ให้เปลี่ยน BRANCH เป็น CHI NHÁNH
     return branch.replace('BRANCH', 'CHI NHÁNH');
   }
-  
-  // ถ้าเป็นภาษาอังกฤษหรือภาษาอื่น ให้ใช้ตามเดิม
   return branch;
 });
 

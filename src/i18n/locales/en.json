@@ -5,6 +5,10 @@
       "cardSubtitle": "Secure cross-border payment to Vietnam",
       
       "steps": {
+        "senderAccount": {
+          "title": "SENDER ACCOUNT",
+          "description": "Select your account"
+        },
         "bankSelection": {
           "title": "SELECT BANK",
           "description": "Choose destination bank"
@@ -24,6 +28,10 @@
       },
       
       "panels": {
+        "step0": {
+          "title": "SELECT SENDER ACCOUNT",
+          "subtitle": "Please enter your CIF number to view available accounts"
+        },
         "step1": {
           "title": "SELECT DESTINATION BANK",
           "subtitle": "Choose the recipient's bank in Vietnam"
@@ -58,6 +66,206 @@
         },
         "confirmation": {
           "cancel": "Are you sure you want to cancel? All unsaved data will be lost."
+        }
+      }
+    }
+  },
+
+  "step0": {
+    "title": "Sender Account",
+    "pageTitle": "SELECT SENDER ACCOUNT",
+    "pageSubtitle": "Enter your CIF number to view all your accounts",
+    
+    "form": {
+      "cif": {
+        "label": "CIF Number",
+        "placeholder": "Enter your 10-digit CIF number",
+        "hint": "CIF (Customer Information File) is your unique customer ID"
+      }
+    },
+    
+    "validation": {
+      "cifRequired": "Please enter CIF number",
+      "cifNumberOnly": "CIF must contain numbers only",
+      "cifMinLength": "CIF must be at least 5 digits",
+      "selectAccount": "Please select an account"
+    },
+    
+    "buttons": {
+      "search": "Search",
+      "cancel": "Cancel",
+      "continue": "Continue"
+    },
+    
+    "labels": {
+      "loadingAccounts": "Loading accounts...",
+      "accountsFound": "Found {count} account(s)",
+      "selectAccount": "Select the account you want to use for transfer",
+      "noAccounts": "No accounts found",
+      "opened": "Opened",
+      "status": "Status",
+      
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "other": "Other",
+      "nationality": "Nationality",
+      "address": "Address",
+      "telephone": "Telephone",
+      "passport": "Passport No.",
+      "branch": "Branch",
+      "availableBalance": "Available Balance",
+      "authorized": "Authorized",
+      "selected": "Selected",
+      "frozen": "Frozen",
+      "balance": "Balance",
+      "accountType": "Account Type",
+      "accountStatus": "Account Status"
+    },
+    
+    "messages": {
+      "noAccountsFound": "No accounts found for this CIF",
+      "searchFailed": "Failed to search accounts",
+      "accountSelected": "Account selected successfully",
+      "customerInfoLoaded": "Customer information loaded"
+    },
+    
+    "accountStatus": {
+      "open": "Open",
+      "closed": "Closed",
+      "dormant": "Dormant",
+      "suspended": "Suspended",
+      "active": "Active",
+      "inactive": "Inactive",
+      "O": "Open",
+      "C": "Closed",
+      "D": "Dormant",
+      "S": "Suspended",
+      "A": "Active",
+      "I": "Inactive"
+    },
+    
+    "authStatus": {
+      "A": "Authorized",
+      "U": "Unauthorized",
+      "P": "Pending"
+    },
+    
+    "frozenStatus": {
+      "Y": "Frozen",
+      "N": "Active"
+    },
+    
+    "accountTypes": {
+      "SAVINGS": "Savings Account",
+      "CURRENT": "Current Account",
+      "FIXED": "Fixed Deposit",
+      "LOAN": "Loan Account",
+      "REGULAR": "Regular Account",
+      "PREMIUM": "Premium Account"
+    },
+    
+    "currency": {
+      "lak": "LAK (Lao Kip)",
+      "usd": "USD (US Dollar)",
+      "thb": "THB (Thai Baht)",
+      "vnd": "VND (Vietnamese Dong)",
+      "eur": "EUR (Euro)",
+      "cny": "CNY (Chinese Yuan)",
+      "LAK": "LAK",
+      "USD": "USD",
+      "THB": "THB",
+      "VND": "VND",
+      "EUR": "EUR",
+      "CNY": "CNY"
+    },
+    
+    "gender": {
+      "M": "Male",
+      "F": "Female",
+      "O": "Other"
+    },
+    
+    "customer": {
+      "infoTitle": "Customer Information",
+      "personalDetails": "Personal Details",
+      "contactInfo": "Contact Information",
+      "identification": "Identification"
+    },
+    
+    "accounts": {
+      "listTitle": "Available Accounts",
+      "selectInstruction": "Please select one account to proceed with the transfer",
+      "singleAccountFound": "Found 1 account",
+      "multipleAccountsFound": "Found {count} accounts",
+      "noAccountsMessage": "No active accounts found for this customer"
+    },
+    
+    "format": {
+      "currency": "{amount} {currency}",
+      "date": "DD/MM/YYYY",
+      "phone": "{countryCode} {number}"
+    },
+    
+    "notifications": {
+      "cifNotFound": "CIF number not found in the system",
+      "invalidCif": "Invalid CIF number format",
+      "accountLoadError": "Error loading account information",
+      "networkError": "Network error. Please try again."
+    },
+    
+    "tooltips": {
+      "cifHelp": "Your CIF number is printed on your bank statement or passbook",
+      "accountSelection": "Select the account you want to use as source for the transfer",
+      "balanceInfo": "Available balance includes cleared funds",
+      "statusInfo": "Account status indicates if the account is active for transactions"
+    },
+    
+    "warnings": {
+      "insufficientBalance": "Insufficient balance in selected account",
+      "accountFrozen": "This account is currently frozen",
+      "accountInactive": "This account is inactive",
+      "unauthorizedAccount": "This account is not authorized for transfers"
+    },
+    
+    "confirmations": {
+      "proceedWithAccount": "Proceed with selected account?",
+      "cancelSearch": "Cancel search and clear results?"
+    },
+    
+    "errors": {
+      "cifRequired": "CIF number is required",
+      "cifInvalid": "CIF number must be 5-20 digits",
+      "cifNumeric": "CIF number must contain only numbers",
+      "accountNotSelected": "Please select an account to continue",
+      "apiError": "Error connecting to server. Please try again.",
+      "timeout": "Request timeout. Please try again."
+    },
+    
+    "actions": {
+      "searchAgain": "Search Again",
+      "clearSearch": "Clear Search",
+      "selectThisAccount": "Select This Account",
+      "viewDetails": "View Details",
+      "refresh": "Refresh"
+    },
+    
+    "modals": {
+      "accountDetails": {
+        "title": "Account Details",
+        "close": "Close",
+        "fields": {
+          "accountNumber": "Account Number",
+          "accountName": "Account Name",
+          "balance": "Current Balance",
+          "availableBalance": "Available Balance",
+          "currency": "Currency",
+          "type": "Account Type",
+          "status": "Status",
+          "branch": "Branch",
+          "openedDate": "Opened Date",
+          "lastTransaction": "Last Transaction"
         }
       }
     }
@@ -310,6 +518,7 @@
     "validation": {
       "required": {
         "sendAmount": "Please enter amount",
+        "purpose": "Please enter purpose",
         "exchangeRate": "Please enter exchange rate",
         "senderName": "Please enter sender name",
         "dob": "Date of birth is required"
@@ -403,7 +612,10 @@
       "serviceType": "Service Type",
       "purpose": "Purpose",
       "currency": "Currency",
-      "remarks": "Remarks"
+      "remarks": "Remarks",
+      "idType": "ID Type",
+      "dateOfBirth": "Date of Birth",
+      "address": "Address"
     },
     
     "changes": {
@@ -481,8 +693,8 @@
       "rejected": "REJECTED",
       "deleted": "DELETED",
       "authorize": "AUTHORIZE TRANSFER",
-      "authorization_level1": "AUTHORIZATION DEPARTMENT",
-      "authorized_level1": "AUTHORIZED DEPARTMENT",
+      "authorization_level1": "AUTHORIZE DEP",
+      "authorized_level1": "AUTHORIZED DEP",
       "authorization_level2": "AUTHORIZATION",
       "authorized_level2": "AUTHORIZED",
       "transactions": "TRANSACTIONS",

@@ -28,7 +28,6 @@ export const transferService = {
     }
   },
 
-  // 🔥 ปรับปรุง: getTransferById ให้ทำงานได้ดีขึ้น
   async getTransferById(id) {
     try {
       console.log("🔍 Fetching transfer by ID:", id);
@@ -224,7 +223,6 @@ async approveLevel1(transactionRef) {
       message: error.message
     });
     
-    // เก็บข้อมูล API response
     const apiErrorData = error.response?.data;
     
     if (apiErrorData) {
@@ -233,13 +231,12 @@ async approveLevel1(transactionRef) {
       // สร้าง Error object ที่มีข้อมูลครบ
       const apiError = new Error(apiErrorData.message || 'BAD REQUEST');
       
-      // เพิ่มข้อมูลจาก API response ลงใน error object
       Object.assign(apiError, {
         apiResponse: apiErrorData,
         statusCode: apiErrorData.statusCode,
         errorCode: apiErrorData.error,
         responseData: apiErrorData.data,
-        originalError: error // เก็บ error เดิมไว้ด้วย
+        originalError: error
       });
       
       throw apiError;

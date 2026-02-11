@@ -100,7 +100,7 @@
           </div>
         </div>
 
-        <div class="details-section" v-if="userPermissions.length > 0">
+        <!-- <div class="details-section" v-if="userPermissions.length > 0">
           <h3 class="section-title">Permissions</h3>
           
           <div class="permissions-grid">
@@ -114,7 +114,7 @@
               {{ permission }}
             </a-tag>
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
   </a-modal>

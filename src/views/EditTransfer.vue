@@ -17,11 +17,17 @@
           <div class="header-text">
             <h1>Edit International Money Transfer</h1>
             <p class="subtitle">Update transfer details for {{ transferId }}</p>
+            <div class="edit-mode-badge">
+              <a-tag color="orange">EDIT MODE</a-tag>
+              <span class="sender-info" v-if="transferStore.step0.selectedAccount">
+                Sender Account: {{ transferStore.step0.selectedAccount.ACC_FCC }}
+              </span>
+            </div>
           </div>
         </div>
       </template>
 
-      <!-- Reuse the same steps design -->
+      <!-- Reuse the same steps design - เพิ่ม Step 0 -->
       <div class="custom-steps-container">
         <div class="custom-steps">
           <div 
@@ -56,8 +62,25 @@
       </div>
 
       <div class="step-content">
-        <!-- Step 1: Bank Selection -->
+        <!-- Step 0: Select Sender Account (ใหม่สำหรับ Edit) -->
         <div v-show="currentStep === 0" class="step-panel">
+          <div class="panel-header">
+            <h2>Edit Sender Account</h2>
+            <p>Update or confirm sender account information</p>
+            <div v-if="hasStep0Data" class="current-sender-info">
+              <a-tag color="blue">Current Sender Account: {{ originalTransferData?.SENDER_ACCOUNT_NO }}</a-tag>
+            </div>
+          </div>
+          <Step0SenderAccount 
+            :initial-data="prepareStep0Data()"
+            mode="edit"
+            @next="handleAccountSelected" 
+            @cancel="handleCancel"
+          />
+        </div>
+
+        <!-- Step 1: Bank Selection -->
+        <div v-show="currentStep === 1" class="step-panel">
           <div class="panel-header">
             <h2>Edit Destination Bank</h2>
             <p>Update the recipient's bank in Vietnam</p>
@@ -66,12 +89,12 @@
             :initial-data="step1Data"
             mode="edit"
             @next="handleBankSelected" 
-            @cancel="handleCancel"
+            @back="currentStep = 0"
           />
         </div>
 
         <!-- Step 2: Account Verification -->
-        <div v-show="currentStep === 1" class="step-panel">
+        <div v-show="currentStep === 2" class="step-panel">
           <div class="panel-header">
             <h2>Edit Recipient Account</h2>
             <p>Update beneficiary account details</p>
@@ -80,26 +103,28 @@
             :initial-data="step2Data"
             mode="edit"
             @next="handleAccountVerified" 
-            @back="currentStep = 0"
+            @back="currentStep = 1"
           />
         </div>
 
         <!-- Step 3: Transfer Details -->
-        <div v-show="currentStep === 2" class="step-panel">
+        <div v-show="currentStep === 3" class="step-panel">
           <div class="panel-header">
             <h2>Edit Transfer Information</h2>
             <p>Update sender details and transfer amount</p>
           </div>
           <Step3TransferForm 
             :initial-data="step3Data"
+            :senderAccountData="transferStore.step0.selectedAccount"
+            :customerInfo="transferStore.step0.customerInfo"
             mode="edit"
             @submit="handleSubmit" 
-            @back="currentStep = 1"
+            @back="currentStep = 2"
           />
         </div>
 
         <!-- Step 4: Summary -->
-        <div v-show="currentStep === 3" class="step-panel">
+        <div v-show="currentStep === 4" class="step-panel">
           <div class="panel-header">
             <h2>Review Changes</h2>
             <p>Please verify all updates before submission</p>
@@ -107,9 +132,11 @@
           <TransferSummary 
             :original-data="originalTransferData"
             :updated-data="updatedData"
+            :senderAccountData="transferStore.step0.selectedAccount"
+            :customerInfo="transferStore.step0.customerInfo"
             mode="edit"
             @confirm="handleConfirm" 
-            @back="currentStep = 2"
+            @back="currentStep = 3"
           />
         </div>
       </div>
@@ -143,9 +170,11 @@ import {
   BankFilled,
   SafetyCertificateFilled,
   DollarCircleFilled,
-  FileDoneOutlined
+  FileDoneOutlined,
+  UserOutlined
 } from '@ant-design/icons-vue'
 import { useTransferStore } from '../stores/transfer'
+import Step0SenderAccount from '../components/transfer/Step0SenderAccount.vue'
 import Step1BankSelection from '../components/transfer/Step1BankSelection.vue'
 import Step2AccountVerification from '../components/transfer/Step2AccountVerification.vue'
 import Step3TransferForm from '../components/transfer/Step3TransferForm.vue'
@@ -162,15 +191,27 @@ const updatedData = ref({})
 const isLoading = ref(false)
 
 // 🔥 ใช้ ref แทน computed สำหรับ step data
+const step0Data = ref({})
 const step1Data = ref({})
 const step2Data = ref({})
 const step3Data = ref({})
+
+const hasStep0Data = computed(() => {
+  return transferStore.step0.selectedAccount && 
+         Object.keys(transferStore.step0.selectedAccount).length > 0
+})
 
 const progressPercentage = computed(() => {
   return ((currentStep.value + 1) / steps.length) * 100
 })
 
+// ปรับ steps ให้มี 5 ขั้นตอน (เพิ่ม Step 0)
 const steps = [
+  { 
+    title: 'Sender Account', 
+    description: 'Update sender account',
+    icon: UserOutlined
+  },
   { 
     title: 'Edit Bank', 
     description: 'Update destination bank',
@@ -198,10 +239,42 @@ onMounted(async () => {
   await loadTransferData()
 })
 
+// เตรียมข้อมูลสำหรับ Step 0
+const prepareStep0Data = () => {
+  if (!originalTransferData.value) return {}
+  
+  // ถ้ามีข้อมูล sender account ใน original data
+  if (originalTransferData.value.SENDER_ACCOUNT_NO || originalTransferData.value.SENDER_CIF) {
+    return {
+      cif: originalTransferData.value.SENDER_CIF || '',
+      selectedAccount: {
+        ACC_FCC: originalTransferData.value.SENDER_ACCOUNT_NO || '',
+        FULLNAME: originalTransferData.value.SENDER_NAME || '',
+        CCY: originalTransferData.value.SENDER_ACCOUNT_CURRENCY || 'LAK',
+        ACY_AVL_BAL: originalTransferData.value.SENDER_ACCOUNT_BALANCE || 0,
+        // ข้อมูลอื่นๆ จาก original data
+        ...originalTransferData.value
+      },
+      customerInfo: {
+        CIF_FCC: originalTransferData.value.SENDER_CIF || '',
+        FULLNAME: originalTransferData.value.SENDER_NAME || '',
+        DATE_OF_BIRTH: originalTransferData.value.SENDER_DOB || '',
+        CI_NATIONALITY: originalTransferData.value.SENDER_NATIONALITY || 'LA',
+        ADDRESS_LINE1: originalTransferData.value.SENDER_ADDRESS || '',
+        TELEPHONE: originalTransferData.value.SENDER_NO || '',
+        PASSPORT_NO: originalTransferData.value.SENDER_IDENTITY_TYPE === 'PP' ? 
+                     originalTransferData.value.SENDER_IDENTITY_NO : ''
+      }
+    }
+  }
+  
+  return {}
+}
+
+// เตรียมข้อมูลสำหรับ Step 3
 const prepareStep3Data = (transferData) => {
   console.log('🔄 Preparing Step3 data from:', transferData)
   
-  // ฟังก์ชันแปลงวันที่ - ใช้ dayjs ที่ import แล้ว
   const parseDateForForm = (dateValue) => {
     if (!dateValue) return undefined;
     
@@ -213,7 +286,7 @@ const prepareStep3Data = (transferData) => {
       
       // ถ้าเป็น string ในรูปแบบ "YYYY-MM-DD" (จาก API)
       if (typeof dateValue === 'string') {
-        const parsed = dayjs(dateValue, "YYYY-MM-DD", true); // strict mode
+        const parsed = dayjs(dateValue, "YYYY-MM-DD", true);
         if (parsed.isValid()) {
           console.log('✅ Parsed date successfully:', parsed.format('YYYY-MM-DD'));
           return parsed;
@@ -259,6 +332,7 @@ const prepareStep3Data = (transferData) => {
   
   return result;
 }
+
 async function loadTransferData() {
   try {
     isLoading.value = true
@@ -269,7 +343,20 @@ async function loadTransferData() {
     
     originalTransferData.value = { ...transferData }
     
-    // 🔥 เตรียมข้อมูลสำหรับแต่ละ step
+    // 🔥 เตรียมข้อมูลสำหรับ Step 0
+    step0Data.value = prepareStep0Data()
+    
+    // โหลดข้อมูล Step 0 ลง store ถ้ามี
+    if (step0Data.value.cif) {
+      transferStore.saveStep0({
+        cif: step0Data.value.cif,
+        selectedAccount: step0Data.value.selectedAccount,
+        customerInfo: step0Data.value.customerInfo
+      })
+      console.log('✅ Step 0 data loaded to store')
+    }
+
+    // 🔥 เตรียมข้อมูลสำหรับ step 1
     step1Data.value = {
       SEND_COUNTRY: transferData.SEND_COUNTRY || 'LA',
       RECEIVE_COUNTRY: transferData.RECEIVE_COUNTRY || 'VN',
@@ -277,6 +364,7 @@ async function loadTransferData() {
       BANK_NAME: transferData.BANK_NAME || ''
     }
 
+    // 🔥 เตรียมข้อมูลสำหรับ step 2
     step2Data.value = {
       ACCOUNT_NO: transferData.ACCOUNT_NO || '',
       ACCOUNT_NAME: transferData.ACCOUNT_NAME || '',
@@ -289,10 +377,11 @@ async function loadTransferData() {
       BENEFICIARY_CONTACT_NUMBER: transferData.BENEFICIARY_CONTACT_NUMBER || ''
     }
 
-    // 🔥 เตรียมข้อมูลสำหรับ Step3 โดยเฉพาะ
+    // 🔥 เตรียมข้อมูลสำหรับ Step 3 โดยเฉพาะ
     step3Data.value = prepareStep3Data(transferData)
 
     console.log('✅ Prepared step data:')
+    console.log('Step0:', step0Data.value)
     console.log('Step1:', step1Data.value)
     console.log('Step2:', step2Data.value) 
     console.log('Step3:', step3Data.value)
@@ -301,6 +390,9 @@ async function loadTransferData() {
     transferStore.loadStepData(1, step1Data.value)
     transferStore.loadStepData(2, step2Data.value)
     transferStore.loadStepData(3, step3Data.value)
+    
+    // ตั้งค่า currentStep เริ่มต้น
+    currentStep.value = 0 // เริ่มที่ Step 0 สำหรับ Edit
     
     message.success('Transfer data loaded successfully')
   } catch (error) {
@@ -325,6 +417,41 @@ watch(
   { deep: true, immediate: true }
 )
 
+// 🔥 Watch สำหรับ step0 data
+watch(
+  () => transferStore.step0,
+  (newStep0) => {
+    console.log('👀 Store step0 updated:', newStep0)
+    if (Object.keys(newStep0).length > 0) {
+      step0Data.value = { ...newStep0 }
+    }
+  },
+  { deep: true, immediate: true }
+)
+
+// Step 0 Handler สำหรับ Edit
+function handleAccountSelected(accountData) {
+  console.log('✅ Step0 (Edit): Account selected:', accountData)
+  
+  transferStore.saveStep0({
+    cif: accountData.cif,
+    selectedAccount: accountData.selectedAccount,
+    customerInfo: accountData.customerInfo
+  })
+  
+  // Track changes
+  if (originalTransferData.value.SENDER_CIF !== accountData.cif) {
+    updatedData.value = {
+      ...updatedData.value,
+      SENDER_CIF: accountData.cif,
+      SENDER_ACCOUNT_NO: accountData.selectedAccount?.ACC_FCC,
+      SENDER_NAME: accountData.customerInfo?.FULLNAME
+    }
+  }
+  
+  currentStep.value = 1
+}
+
 function handleBankSelected(bankData) {
   const newStep1Data = {
     SEND_COUNTRY: "LA",       
@@ -336,12 +463,14 @@ function handleBankSelected(bankData) {
   step1Data.value = newStep1Data
   
   // Track changes
-  updatedData.value = {
-    ...updatedData.value,
-    BANK_CODE: bankData.code
+  if (originalTransferData.value.BANK_CODE !== bankData.code) {
+    updatedData.value = {
+      ...updatedData.value,
+      BANK_CODE: bankData.code
+    }
   }
   
-  currentStep.value = 1
+  currentStep.value = 2
 }
 
 function handleAccountVerified(accountData) {
@@ -359,23 +488,37 @@ function handleAccountVerified(accountData) {
   step2Data.value = newStep2Data
   
   // Track changes
-  updatedData.value = {
-    ...updatedData.value,
-    ACCOUNT_NO: accountData.accountNo,
-    ACCOUNT_NAME: accountData.accountName
+  if (originalTransferData.value.ACCOUNT_NO !== accountData.accountNo) {
+    updatedData.value = {
+      ...updatedData.value,
+      ACCOUNT_NO: accountData.accountNo,
+      ACCOUNT_NAME: accountData.accountName
+    }
   }
   
-  currentStep.value = 2
+  currentStep.value = 3
 }
 
 function handleSubmit(formData) {
+  console.log('📝 Step3 (Edit): Form submitted:', formData)
+  
   transferStore.saveStep3(formData)
   step3Data.value = { ...formData }
   
-  // Track changes
-  updatedData.value = {
-    ...updatedData.value,
-    ...formData
+  // Track changes - เปรียบเทียบกับ original
+  const changes = {}
+  
+  Object.keys(formData).forEach(key => {
+    if (JSON.stringify(originalTransferData.value[key]) !== JSON.stringify(formData[key])) {
+      changes[key] = formData[key]
+    }
+  })
+  
+  if (Object.keys(changes).length > 0) {
+    updatedData.value = {
+      ...updatedData.value,
+      ...changes
+    }
   }
   
   console.log("===== EDIT MODE - UPDATED DATA =====")
@@ -384,7 +527,7 @@ function handleSubmit(formData) {
   console.log("Step3 Data:", JSON.stringify(step3Data.value, null, 2))
   console.log("=====================================")
   
-  currentStep.value = 3
+  currentStep.value = 4
 }
 
 // ใน EditTransferView.vue
@@ -424,6 +567,13 @@ async function handleConfirm() {
     };
     
     const finalPayload = {
+      // Step 0 Data (ใหม่)
+      SENDER_CIF: transferStore.step0.cif || '',
+      SENDER_ACCOUNT_NO: transferStore.step0.selectedAccount?.ACC_FCC || '',
+      SENDER_ACCOUNT_NAME: transferStore.step0.customerInfo?.FULLNAME || '',
+      SENDER_ACCOUNT_CURRENCY: transferStore.step0.selectedAccount?.CCY || '',
+      SENDER_ACCOUNT_BALANCE: transferStore.step0.selectedAccount?.ACY_AVL_BAL || 0,
+      
       // Step 1
       SEND_COUNTRY: transferStore.step1.SEND_COUNTRY || "LA",
       RECEIVE_COUNTRY: transferStore.step1.RECEIVE_COUNTRY || "VN",
@@ -459,11 +609,18 @@ async function handleConfirm() {
       // System fields
       REQ_ORIGIN: "COUNTER",
       REQ_STATUS: "PENDING",
-      CREATE_BY: username
+      CREATE_BY: username,
+      UPDATED_BY: username,
+      UPDATE_ORIGIN: "EDIT_FORM"
     }
 
     console.log("===== FINAL UPDATE PAYLOAD =====")
     console.log("Transfer ID (transaction_ref):", transferId.value)
+    console.log("Step 0 Data in payload:", {
+      SENDER_CIF: finalPayload.SENDER_CIF,
+      SENDER_ACCOUNT_NO: finalPayload.SENDER_ACCOUNT_NO,
+      SENDER_ACCOUNT_NAME: finalPayload.SENDER_ACCOUNT_NAME
+    })
     console.log("SENDER_DOB in payload:", finalPayload.SENDER_DOB, "Type:", typeof finalPayload.SENDER_DOB)
     console.log("Payload:", JSON.stringify(finalPayload, null, 2))
 
@@ -563,6 +720,7 @@ function handleCancel() {
   align-items: center;
   gap: 15px;
   padding: 5px 0;
+  position: relative;
 }
 
 .header-icon-container {
@@ -580,6 +738,10 @@ function handleCancel() {
   color: white;
 }
 
+.header-text {
+  flex: 1;
+}
+
 .header-text h1 {
   margin: 0;
   font-size: 28px;
@@ -591,6 +753,40 @@ function handleCancel() {
   font-size: 14px;
   margin-top: 3px;
   color: #ad6800;
+}
+
+.edit-mode-badge {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.edit-mode-badge .ant-tag {
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 10px;
+}
+
+.sender-info {
+  font-size: 13px;
+  color: #0A146E;
+  font-weight: 600;
+  background: #f0f2ff;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+.current-sender-info {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.current-sender-info .ant-tag {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 4px 12px;
 }
 
 /* ===== CUSTOM STEPS ===== */
@@ -740,5 +936,56 @@ function handleCancel() {
   display: block;
   font-size: 13px;
   color: #ad6800;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .custom-steps {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .custom-step {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+  }
+  
+  .step-circle {
+    margin: 0 12px 0 0;
+    width: 40px;
+    height: 40px;
+  }
+  
+  .step-connector {
+    display: none;
+  }
+  
+  .header-text h1 {
+    font-size: 22px;
+  }
+  
+  .edit-mode-badge {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-text h1 {
+    font-size: 20px;
+  }
+  
+  .card-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+  
+  .edit-mode-badge {
+    align-items: center;
+  }
 }
 </style>

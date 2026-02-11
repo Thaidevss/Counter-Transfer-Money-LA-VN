@@ -95,7 +95,7 @@
 // export default router
 
 // router/index.js
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 const routes = [
@@ -146,6 +146,60 @@ const routes = [
     }
   },
   {
+    path: '/transfer/upload/pending',
+    name: 'PendingUpload',
+    component: () => import('../views/PendingUpload.vue'),
+    meta: { 
+      title: 'Pending Upload',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/upload/authorized',
+    name: 'AuthorizeUpload',
+    component: () => import('../views/AuthorizeUpload.vue'),
+    meta: { 
+      title: 'Authorize Upload',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/upload/rejected',
+    name: 'RejectedUpload',
+    component: () => import('../views/RejectedUpload.vue'),
+    meta: { 
+      title: 'Rejected Upload',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/upload/deleted',
+    name: 'DeletedUpload',
+    component: () => import('../views/DeleteUpload.vue'),
+    meta: { 
+      title: 'Deleted Upload',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/upload/contact-authorization',
+    name: 'UploadAuthorization',
+    component: () => import('../views/AuthorizeUpload.vue'),
+    meta: { 
+      title: 'Upload Contact Authorization',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/upload/contact-authorized',
+    name: 'UploadAuthorized',
+    component: () => import('../views/AuthorizedUpload.vue'),
+    meta: { 
+      title: 'Upload Contact Authorized',
+      requiresAuth: true 
+    }
+  },
+  {
     path: '/transfer/edit/:id',
     name: 'EditTransfer',
     component: () => import('../views/EditTransfer.vue'),
@@ -191,11 +245,38 @@ const routes = [
     }
   },
   {
-    path: '/transaction/history',
+    path: '/upload/contact',
+    name: 'uploadContactInput',
+    component: () => import('../views/UploadContact.vue'),
+    meta: { 
+      title: 'Upload Contact Input',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/upload/contact-authorization',
+    name: 'uploadContact',
+    component: () => import('../views/UploadAuthorization.vue'),
+    meta: { 
+      title: 'Upload Contact Authorization',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transactions',
     name: 'TransactionHistory',
     component: () => import('../views/TransactionHistory.vue'),
     meta: { 
       title: 'Transaction History',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer-logs',
+    name: 'TransferLogs',
+    component: () => import('../views/TransferLogs.vue'),
+    meta: { 
+      title: 'Transfer Logs',
       requiresAuth: true 
     }
   },
@@ -211,11 +292,10 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes
 })
 
-// Navigation guard
 // Navigation guard
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
@@ -234,7 +314,6 @@ router.beforeEach(async (to, from, next) => {
 
   // Check if user has required role
   if (to.meta.allowedRoles && userRole && !to.meta.allowedRoles.includes(userRole)) {
-    // ถ้าไม่มีสิทธิ์ให้ redirect ไปหน้า dashboard หรือหน้าแรก
     message.warning('You do not have permission to access this page')
     next('/')
     return

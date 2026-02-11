@@ -127,7 +127,7 @@
           <a-button 
             size="large" 
             block 
-            @click="handleCancel"
+            @click="$emit('back')"
             class="cancel-btn"
           >
             <close-outlined />
@@ -178,10 +178,10 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['next', 'cancel'])
+const emit = defineEmits(['next', 'cancel', 'back'])
 
 const bankStore = useBankStore()
-const bankList = computed(() => bankStore.banks)
+const bankList = computed(() => bankStore.banksDB)
 
 const formState = ref({
   bankCode: undefined
@@ -260,7 +260,7 @@ async function retryFetchBanks() {
 async function fetchBanks() {
   try {
     console.log('🔄 Step1: Fetching banks...')
-    await bankStore.fetchBankList()
+    await bankStore.fetchBankListDB()
     console.log('✅ Step1: Banks fetched:', bankList.value.length)
     
     if (bankList.value.length > 0) {
