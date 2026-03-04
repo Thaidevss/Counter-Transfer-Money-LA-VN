@@ -4,7 +4,7 @@
     <div class="banking-header">
       <div class="header-left">
         <div class="header-title">
-          <a-tag class="module-tag" color="blue">TRANSFER MANAGEMENT</a-tag>
+          <a-tag class="module-tag" color="blue">TRANSFER MANAGEMENT1</a-tag>
           <h1 class="main-title">{{ getPageTitle() }}</h1>
           <p class="sub-title">{{ getStepText() }}</p>
         </div>

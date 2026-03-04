@@ -1025,52 +1025,93 @@ export const useTransferStore = defineStore('transfer', () => {
   }
 
   // 🔥 APPROVE LEVEL 1
+// const approveLevel1 = async (transactionRef) => {
+//   try {
+//     loading.value = true
+//     error.value = null
+
+//     console.log('🟢 Store: Approving Level 1 for:', transactionRef)
+
+//     // เรียก API จริง
+//     const response = await transferService.approveLevel1(transactionRef)
+
+//     // อัพเดทสถานะใน local store
+//     const index = transfers.value.findIndex(t => 
+//       t.TRANSACTION_REF === transactionRef || 
+//       t.transaction_ref === transactionRef
+//     )
+    
+//     if (index !== -1) {
+//       transfers.value[index] = {
+//         ...transfers.value[index],
+//         status: 'authorized_level1',
+//         AUTHORIZED_LEVEL1_BY: transferService.getCurrentUser(),
+//         AUTHORIZED_LEVEL1_AT: new Date().toISOString(),
+//         UPDATED_AT: new Date().toISOString()
+//       }
+//       console.log('✅ Store: Updated transfer status to authorized_level1')
+//     }
+
+//     return response
+
+//   } catch (err) {
+//     error.value = err.message
+//     console.error('❌ Store: Approve Level 1 failed:', err)
+    
+    
+//     if (err.apiResponse) {
+//       // ถ้า error มี apiResponse property
+//       throw err;
+//     } else if (err.response?.data) {
+//       // สร้าง error ใหม่ที่มีข้อมูล API response
+//       const apiError = new Error(err.message);
+//       apiError.apiResponse = err.response.data;
+//       throw apiError;
+//     } else {
+//       // ส่ง error เดิมไป
+//       throw err;
+//     }
+//   } finally {
+//     loading.value = false
+//   }
+// }
+
 const approveLevel1 = async (transactionRef) => {
   try {
     loading.value = true
     error.value = null
-
     console.log('🟢 Store: Approving Level 1 for:', transactionRef)
-
-    // เรียก API จริง
+    
     const response = await transferService.approveLevel1(transactionRef)
-
-    // อัพเดทสถานะใน local store
+    
     const index = transfers.value.findIndex(t => 
       t.TRANSACTION_REF === transactionRef || 
       t.transaction_ref === transactionRef
     )
-    
     if (index !== -1) {
       transfers.value[index] = {
         ...transfers.value[index],
         status: 'authorized_level1',
-        AUTHORIZED_LEVEL1_BY: transferService.getCurrentUser(),
         AUTHORIZED_LEVEL1_AT: new Date().toISOString(),
         UPDATED_AT: new Date().toISOString()
       }
-      console.log('✅ Store: Updated transfer status to authorized_level1')
     }
-
     return response
 
   } catch (err) {
     error.value = err.message
     console.error('❌ Store: Approve Level 1 failed:', err)
+
+    // ✅ ดึง API data จาก axios error
+    const apiData = err?.response?.data || err?.data || null
+
+    // ✅ สร้าง enriched error พร้อม apiData
+    const enrichedError = new Error(apiData?.message || err.message)
+    enrichedError.apiData = apiData  // { statusCode: 400, message: "...", error: "0", data: {...} }
+    enrichedError.originalError = err
     
-    
-    if (err.apiResponse) {
-      // ถ้า error มี apiResponse property
-      throw err;
-    } else if (err.response?.data) {
-      // สร้าง error ใหม่ที่มีข้อมูล API response
-      const apiError = new Error(err.message);
-      apiError.apiResponse = err.response.data;
-      throw apiError;
-    } else {
-      // ส่ง error เดิมไป
-      throw err;
-    }
+    throw enrichedError
+
   } finally {
     loading.value = false
   }

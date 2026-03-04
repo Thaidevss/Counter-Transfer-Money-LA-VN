@@ -9,6 +9,65 @@
         <div class="encryption-layer layer-3"></div>
       </div>
       <div class="protection-shield"></div>
+
+      <!-- Floating Currency Icons -->
+      <div class="floating-currencies">
+        <div class="currency-coin coin-1">
+          <span class="coin-symbol">₭</span>
+          <span class="coin-label">KIP</span>
+        </div>
+        <div class="currency-coin coin-2">
+          <span class="coin-symbol">₫</span>
+          <span class="coin-label">VND</span>
+        </div>
+        <div class="currency-coin coin-3">
+          <span class="coin-symbol">$</span>
+          <span class="coin-label">USD</span>
+        </div>
+        <div class="currency-coin coin-4">
+          <span class="coin-symbol">฿</span>
+          <span class="coin-label">THB</span>
+        </div>
+        <div class="currency-coin coin-5">
+          <span class="coin-symbol">¥</span>
+          <span class="coin-label">CNY</span>
+        </div>
+        <div class="currency-coin coin-6">
+          <span class="coin-symbol">€</span>
+          <span class="coin-label">EUR</span>
+        </div>
+        <div class="currency-coin coin-7">
+          <span class="coin-symbol">£</span>
+          <span class="coin-label">GBP</span>
+        </div>
+        <div class="currency-coin coin-8">
+          <span class="coin-symbol">₭</span>
+          <span class="coin-label">KIP</span>
+        </div>
+        <div class="currency-coin coin-9">
+          <span class="coin-symbol">₫</span>
+          <span class="coin-label">VND</span>
+        </div>
+        <div class="currency-coin coin-10">
+          <span class="coin-symbol">$</span>
+          <span class="coin-label">USD</span>
+        </div>
+        <!-- Small sparkle dots -->
+        <div class="sparkle sparkle-1"></div>
+        <div class="sparkle sparkle-2"></div>
+        <div class="sparkle sparkle-3"></div>
+        <div class="sparkle sparkle-4"></div>
+        <div class="sparkle sparkle-5"></div>
+        <div class="sparkle sparkle-6"></div>
+      </div>
+
+      <!-- Transfer arrows -->
+      <div class="transfer-arrows">
+        <div class="transfer-arrow arrow-1">→</div>
+        <div class="transfer-arrow arrow-2">⇄</div>
+        <div class="transfer-arrow arrow-3">→</div>
+      </div>
+
       <div class="secure-connections">
         <div class="secure-node node-1">
           <div class="node-pulse"></div>
@@ -100,14 +159,14 @@
           </a-form-item>
 
           <!-- Remember Me & Forgot Password -->
-          <div class="form-options">
+          <!-- <div class="form-options">
             <a-checkbox v-model:checked="formState.remember" :disabled="authStore.isLoading">
               Remember me
             </a-checkbox>
             <a-button type="link" class="forgot-link" :disabled="authStore.isLoading">
               Forgot password?
             </a-button>
-          </div>
+          </div> -->
 
           <!-- Submit Button -->
           <a-form-item>
@@ -144,20 +203,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Loading Modal -->
-    <!-- <a-modal
-      v-model:open="loadingModal"
-      :footer="null"
-      :closable="false"
-      centered
-      class="loading-modal"
-    >
-      <div class="loading-content">
-        <a-spin size="large" />
-        <p class="loading-text">Signing you in...</p>
-      </div>
-    </a-modal> -->
   </div>
 </template>
 
@@ -172,7 +217,6 @@ import {
   LoginOutlined,
   BankOutlined,
   SafetyCertificateOutlined,
-//   ShieldOutlined,
   KeyOutlined,
 } from '@ant-design/icons-vue'
 
@@ -187,44 +231,22 @@ const formState = reactive({
 })
 
 onMounted(() => {
-  // Initialize auth state from localStorage
   authStore.initializeAuth()
-  
-  // ถ้า login อยู่แล้วให้ redirect ไปหน้าแรก
   if (authStore.isAuthenticated) {
-    console.log('Already authenticated, redirecting to home')
-    // ใช้ replace เพื่อไม่ให้มี history ของ login page
     router.replace('/')
   }
 })
 
 const onFinish = async (values) => {
-  console.log('Login attempt:', values)
-  
-  // 🔥 แสดง loading modal
   loadingModal.value = true
-  
   try {
     const result = await authStore.login(values.username, values.password)
-    
     if (result.success) {
       message.success('Login successful!')
-      
-      // 🔥 ปิด loading modal
       loadingModal.value = false
-      
-      // 🔥 รอสักครู่ให้ message แสดงก่อน redirect
       setTimeout(() => {
-        // วิธีที่ทำให้แน่ใจว่า App re-render ทั้งหมด:
-        // 1. ใช้ window.location.assign เพื่อเปลี่ยน URL และ reload
         window.location.assign('/')
-        
-        // หรือ 2. ใช้ router.replace + force reload
-        // router.replace('/').then(() => {
-        //   window.location.reload()
-        // })
       }, 500)
-      
     } else {
       loadingModal.value = false
       message.error(result.message || 'Login failed!')
@@ -237,19 +259,16 @@ const onFinish = async (values) => {
 }
 
 const onFinishFailed = (errorInfo) => {
-  console.log('Failed:', errorInfo)
   message.warning('Please fill in all required fields correctly.')
 }
 </script>
 
 <style scoped>
-/* เพิ่ม CSS สำหรับ error alert */
 .error-alert {
   margin-bottom: 16px;
   border-radius: 8px;
 }
 
-/* CSS อื่นๆ เหมือนเดิม */
 .login-container {
   display: flex;
   align-items: center;
@@ -264,7 +283,15 @@ const onFinishFailed = (errorInfo) => {
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
-/* Security Background Styles เหมือนเดิม */
+/* ============================================
+   BACKGROUND LAYERS
+   ============================================ */
+.login-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 .security-grid {
   position: absolute;
   inset: 0;
@@ -324,6 +351,188 @@ const onFinishFailed = (errorInfo) => {
   animation: shieldPulse 4s ease-in-out infinite;
 }
 
+/* ============================================
+   FLOATING CURRENCY COINS
+   ============================================ */
+.floating-currencies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.currency-coin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  animation: coinFloat linear infinite;
+  will-change: transform;
+}
+
+.coin-symbol {
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(255, 220, 100, 0.5);
+}
+
+.coin-label {
+  font-size: 8px;
+  font-weight: 600;
+  color: rgba(255, 220, 100, 0.8);
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+
+/* Individual coin positions, sizes & timings */
+.coin-1 {
+  width: 64px; height: 64px;
+  top: 8%; left: 5%;
+  animation-duration: 12s;
+  animation-delay: 0s;
+  background: rgba(255, 200, 50, 0.12);
+  border-color: rgba(255, 200, 50, 0.35);
+}
+.coin-1 .coin-symbol { font-size: 22px; color: rgba(255, 220, 80, 0.95); }
+
+.coin-2 {
+  width: 52px; height: 52px;
+  top: 15%; right: 8%;
+  animation-duration: 15s;
+  animation-delay: -3s;
+  background: rgba(100, 200, 255, 0.1);
+  border-color: rgba(100, 200, 255, 0.3);
+}
+.coin-2 .coin-symbol { font-size: 18px; color: rgba(150, 220, 255, 0.95); }
+
+.coin-3 {
+  width: 72px; height: 72px;
+  top: 70%; left: 3%;
+  animation-duration: 18s;
+  animation-delay: -6s;
+  background: rgba(100, 255, 150, 0.1);
+  border-color: rgba(100, 255, 150, 0.3);
+}
+.coin-3 .coin-symbol { font-size: 26px; color: rgba(120, 255, 170, 0.95); }
+
+.coin-4 {
+  width: 48px; height: 48px;
+  bottom: 12%; right: 6%;
+  animation-duration: 10s;
+  animation-delay: -2s;
+  background: rgba(255, 150, 100, 0.1);
+  border-color: rgba(255, 150, 100, 0.3);
+}
+.coin-4 .coin-symbol { font-size: 17px; color: rgba(255, 180, 120, 0.95); }
+
+.coin-5 {
+  width: 56px; height: 56px;
+  top: 45%; left: 2%;
+  animation-duration: 14s;
+  animation-delay: -8s;
+  background: rgba(255, 100, 200, 0.08);
+  border-color: rgba(255, 100, 200, 0.25);
+}
+.coin-5 .coin-symbol { font-size: 20px; color: rgba(255, 140, 220, 0.9); }
+
+.coin-6 {
+  width: 44px; height: 44px;
+  top: 30%; right: 4%;
+  animation-duration: 11s;
+  animation-delay: -5s;
+  background: rgba(200, 180, 255, 0.1);
+  border-color: rgba(200, 180, 255, 0.3);
+}
+.coin-6 .coin-symbol { font-size: 16px; color: rgba(210, 195, 255, 0.95); }
+
+.coin-7 {
+  width: 60px; height: 60px;
+  bottom: 30%; right: 3%;
+  animation-duration: 16s;
+  animation-delay: -10s;
+  background: rgba(255, 230, 100, 0.1);
+  border-color: rgba(255, 230, 100, 0.28);
+}
+.coin-7 .coin-symbol { font-size: 22px; color: rgba(255, 235, 120, 0.92); }
+
+.coin-8 {
+  width: 36px; height: 36px;
+  top: 55%; right: 12%;
+  animation-duration: 9s;
+  animation-delay: -4s;
+  background: rgba(255, 200, 50, 0.08);
+  border-color: rgba(255, 200, 50, 0.2);
+}
+.coin-8 .coin-symbol { font-size: 13px; color: rgba(255, 220, 80, 0.8); }
+.coin-8 .coin-label { display: none; }
+
+.coin-9 {
+  width: 40px; height: 40px;
+  bottom: 45%; left: 6%;
+  animation-duration: 13s;
+  animation-delay: -7s;
+  background: rgba(100, 200, 255, 0.08);
+  border-color: rgba(100, 200, 255, 0.2);
+}
+.coin-9 .coin-symbol { font-size: 14px; color: rgba(150, 220, 255, 0.8); }
+.coin-9 .coin-label { display: none; }
+
+.coin-10 {
+  width: 32px; height: 32px;
+  top: 82%; left: 15%;
+  animation-duration: 8s;
+  animation-delay: -1s;
+  background: rgba(100, 255, 150, 0.08);
+  border-color: rgba(100, 255, 150, 0.2);
+}
+.coin-10 .coin-symbol { font-size: 12px; color: rgba(120, 255, 170, 0.8); }
+.coin-10 .coin-label { display: none; }
+
+/* Sparkle dots */
+.sparkle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 220, 100, 0.6);
+  animation: sparkleTwinkle ease-in-out infinite;
+}
+
+.sparkle-1 { width: 4px; height: 4px; top: 22%; left: 18%; animation-duration: 3s; animation-delay: 0s; }
+.sparkle-2 { width: 6px; height: 6px; top: 65%; right: 18%; animation-duration: 4s; animation-delay: -1s; background: rgba(150, 220, 255, 0.6); }
+.sparkle-3 { width: 3px; height: 3px; top: 38%; left: 28%; animation-duration: 2.5s; animation-delay: -0.5s; background: rgba(200, 180, 255, 0.7); }
+.sparkle-4 { width: 5px; height: 5px; bottom: 25%; right: 22%; animation-duration: 3.5s; animation-delay: -2s; }
+.sparkle-5 { width: 4px; height: 4px; top: 75%; left: 35%; animation-duration: 4.5s; animation-delay: -1.5s; background: rgba(100, 255, 150, 0.6); }
+.sparkle-6 { width: 3px; height: 3px; top: 12%; right: 30%; animation-duration: 2s; animation-delay: -0.8s; background: rgba(255, 150, 100, 0.6); }
+
+/* Transfer arrows */
+.transfer-arrows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.transfer-arrow {
+  position: absolute;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.15);
+  font-weight: 300;
+  animation: arrowDrift ease-in-out infinite;
+}
+
+.arrow-1 { top: 25%; left: 12%; animation-duration: 7s; animation-delay: 0s; }
+.arrow-2 { top: 60%; right: 16%; animation-duration: 9s; animation-delay: -3s; font-size: 24px; color: rgba(255, 255, 255, 0.12); }
+.arrow-3 { bottom: 20%; left: 8%; animation-duration: 6s; animation-delay: -1.5s; font-size: 16px; }
+
+/* ============================================
+   SECURE NODES
+   ============================================ */
 .secure-connections {
   position: absolute;
   inset: 0;
@@ -368,32 +577,22 @@ const onFinishFailed = (errorInfo) => {
   background: rgba(10, 20, 110, 0.1);
 }
 
-/* Animations */
+/* ============================================
+   ANIMATIONS
+   ============================================ */
 @keyframes gridMove {
   0% { transform: translate(0, 0); }
   100% { transform: translate(50px, 50px); }
 }
 
 @keyframes encryptPulse {
-  0%, 100% { 
-    opacity: 0.1;
-    transform: scale(1);
-  }
-  50% { 
-    opacity: 0.3;
-    transform: scale(1.1);
-  }
+  0%, 100% { opacity: 0.1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(1.1); }
 }
 
 @keyframes shieldPulse {
-  0%, 100% { 
-    opacity: 0.1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% { 
-    opacity: 0.3;
-    transform: translate(-50%, -50%) scale(1.05);
-  }
+  0%, 100% { opacity: 0.1; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.3; transform: translate(-50%, -50%) scale(1.05); }
 }
 
 @keyframes nodeFloat {
@@ -403,23 +602,65 @@ const onFinishFailed = (errorInfo) => {
 }
 
 @keyframes nodePulse {
-  0% { 
-    transform: scale(1);
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+@keyframes coinFloat {
+  0% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+    opacity: 0.7;
+  }
+  15% {
+    transform: translateY(-18px) translateX(8px) rotate(15deg);
+    opacity: 0.9;
+  }
+  30% {
+    transform: translateY(-30px) translateX(-5px) rotate(-8deg);
     opacity: 1;
   }
-  100% { 
-    transform: scale(2);
-    opacity: 0;
+  45% {
+    transform: translateY(-20px) translateX(12px) rotate(20deg);
+    opacity: 0.85;
+  }
+  60% {
+    transform: translateY(-35px) translateX(-8px) rotate(-12deg);
+    opacity: 0.95;
+  }
+  75% {
+    transform: translateY(-15px) translateX(5px) rotate(10deg);
+    opacity: 0.8;
+  }
+  90% {
+    transform: translateY(-25px) translateX(-3px) rotate(-5deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+    opacity: 0.7;
   }
 }
 
-/* Login Content Styles เหมือนเดิม */
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.5); }
+}
+
+@keyframes arrowDrift {
+  0%, 100% { transform: translateX(0) translateY(0); opacity: 0.15; }
+  50% { transform: translateX(10px) translateY(-5px); opacity: 0.3; }
+}
+
+/* ============================================
+   LOGIN CONTENT
+   ============================================ */
 .login-content {
   position: relative;
   z-index: 2;
   width: 100%;
   max-width: 550px;
   margin: 0 auto;
+  padding: 20px 16px;
 }
 
 .login-card {
@@ -429,6 +670,7 @@ const onFinishFailed = (errorInfo) => {
   backdrop-filter: blur(20px);
   overflow: hidden;
   border: solid 1px white;
+  animation: fadeInUp 0.6s ease-out;
 }
 
 .login-card :deep(.ant-card-body) {
@@ -478,6 +720,7 @@ const onFinishFailed = (errorInfo) => {
   color: rgba(255, 255, 255, 0.95);
   margin: 0;
   font-weight: 400;
+  padding-bottom: 12px;
 }
 
 .login-form {
@@ -543,11 +786,12 @@ const onFinishFailed = (errorInfo) => {
 }
 
 .security-badges {
-  margin-top: 32px;
+  margin-top: 28px;
   display: flex;
   justify-content: center;
   gap: 24px;
   flex-wrap: wrap;
+  animation: fadeInUp 1s ease-out;
 }
 
 .badge-item {
@@ -563,67 +807,149 @@ const onFinishFailed = (errorInfo) => {
   font-size: 16px;
 }
 
-.loading-content {
-  text-align: center;
-  padding: 30px 20px;
+/* ============================================
+   ANIMATIONS ENTRY
+   ============================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.loading-text {
-  margin-top: 20px;
-  font-size: 16px;
-  color: #6b7280;
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+/* Hide some coins on smaller screens to avoid clutter */
+@media (max-width: 1024px) {
+  .coin-5, .coin-9 { display: none; }
+  .arrow-2 { display: none; }
+  
+  .coin-1 { width: 52px; height: 52px; }
+  .coin-1 .coin-symbol { font-size: 18px; }
+  .coin-3 { width: 60px; height: 60px; }
+  .coin-3 .coin-symbol { font-size: 22px; }
+  .coin-7 { width: 48px; height: 48px; }
+  .coin-7 .coin-symbol { font-size: 18px; }
 }
 
-/* Responsive styles เหมือนเดิม */
 @media (max-width: 768px) {
   .login-content {
-    max-width: 450px;
+    max-width: 480px;
+    padding: 16px 12px;
   }
-  
+
   .login-card :deep(.ant-card-body) {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: 28px;
+    padding-right: 28px;
   }
-  
+
   .login-header {
-    margin: -24px -32px 24px;
+    margin: -24px -28px 24px;
   }
+
+  .logo-text {
+    font-size: 20px;
+  }
+
+  /* Reduce floating elements on tablet */
+  .coin-5, .coin-6, .coin-8, .coin-9, .coin-10 { display: none; }
+  .sparkle-3, .sparkle-4, .sparkle-5, .sparkle-6 { display: none; }
+  .arrow-2, .arrow-3 { display: none; }
+  .node-2, .node-4 { display: none; }
+
+  .coin-1 { top: 5%; left: 2%; width: 48px; height: 48px; }
+  .coin-1 .coin-symbol { font-size: 16px; }
+  .coin-2 { top: 8%; right: 3%; width: 44px; height: 44px; }
+  .coin-2 .coin-symbol { font-size: 15px; }
+  .coin-3 { top: 75%; left: 2%; width: 52px; height: 52px; }
+  .coin-3 .coin-symbol { font-size: 18px; }
+  .coin-4 { bottom: 8%; right: 3%; width: 42px; height: 42px; }
+  .coin-4 .coin-symbol { font-size: 15px; }
+  .coin-7 { display: none; }
 }
 
 @media (max-width: 480px) {
   .login-container {
-    padding: 20px 16px;
+    padding: 0;
   }
-  
+
   .login-content {
     max-width: 100%;
+    padding: 16px 12px;
   }
-  
+
   .login-card :deep(.ant-card-body) {
-    padding: 20px 24px 32px;
+    padding: 20px 20px 28px;
   }
-  
+
   .login-header {
-    margin: -20px -24px 20px;
+    margin: -20px -20px 20px;
+  }
+
+  .logo-text {
+    font-size: 17px;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  /* Minimal floating elements on mobile */
+  .coin-5, .coin-6, .coin-7, .coin-8, .coin-9, .coin-10 { display: none; }
+  .sparkle-2, .sparkle-3, .sparkle-4, .sparkle-5, .sparkle-6 { display: none; }
+  .arrow-1, .arrow-2, .arrow-3 { display: none; }
+  .node-2, .node-3, .node-4 { display: none; }
+
+  .coin-1 { 
+    top: 4%; left: 2%; 
+    width: 42px; height: 42px;
+  }
+  .coin-1 .coin-symbol { font-size: 14px; }
+  .coin-1 .coin-label { font-size: 7px; }
+
+  .coin-2 { 
+    top: 6%; right: 2%; 
+    width: 38px; height: 38px;
+  }
+  .coin-2 .coin-symbol { font-size: 13px; }
+  .coin-2 .coin-label { font-size: 7px; }
+
+  .coin-3 { 
+    bottom: 12%; left: 2%; 
+    width: 44px; height: 44px;
+  }
+  .coin-3 .coin-symbol { font-size: 15px; }
+  .coin-3 .coin-label { font-size: 7px; }
+
+  .coin-4 {
+    bottom: 10%; right: 2%;
+    width: 38px; height: 38px;
+  }
+  .coin-4 .coin-symbol { font-size: 13px; }
+  .coin-4 .coin-label { font-size: 7px; }
+
+  .security-badges {
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .badge-item {
+    font-size: 11px;
   }
 }
 
-@keyframes fadeInUp {
-  from { 
-    opacity: 0; 
-    transform: translateY(30px); 
+@media (max-width: 360px) {
+  .login-card :deep(.ant-card-body) {
+    padding: 16px 16px 24px;
   }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
+
+  .logo-text {
+    font-size: 15px;
   }
-}
 
-.login-card { 
-  animation: fadeInUp 0.6s ease-out; 
-}
-
-.security-badges { 
-  animation: fadeInUp 1s ease-out; 
+  .coin-3, .coin-4 { display: none; }
 }
 </style>

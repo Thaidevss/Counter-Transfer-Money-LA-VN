@@ -143,7 +143,7 @@
     </a-card>
 
     <!-- Security Notice -->
-    <div class="security-notice">
+    <!-- <div class="security-notice">
       <div class="notice-icon">
         <safety-outlined />
       </div>
@@ -151,7 +151,7 @@
         <strong>Editing Transfer</strong>
         <span>All changes will require re-approval. Original data is preserved for audit.</span>
       </div>
-    </div>
+    </div> -->
      </a-spin>
   </div>
 </template>

@@ -19,6 +19,24 @@ export const transferService = {
     }
   },
 
+  async getTransferUploadLogs(params = {}) {
+    try {
+      console.log('🌐 API Request params:', params);
+      
+      const response = await api.get("/transfer-logs/upload", { params });
+      
+      console.log('🌐 API Response:', response);
+      console.log('🌐 API Response type:', typeof response);
+      console.log('🌐 API Response keys:', Object.keys(response || {}));
+      
+      return response;
+    } catch (error) {
+      console.error("❌ API Error:", error);
+      console.error("❌ API Error Response:", error.response);
+      throw error;
+    }
+  },
+
   async getTransferLogDetail(id) {
     try {
       const response = await api.get(`/transfer-logs/${id}`);

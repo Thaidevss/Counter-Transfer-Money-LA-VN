@@ -1,6 +1,17 @@
 import { api } from './api'
 
 export const transactionService = {
+   async getTransferList(status) {
+    try {
+      const params = status ? { status } : {};
+      const response = await api.get("/transfer", { params });
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching transfers:", error);
+      throw error;
+    }
+  },
+
   async getTransaction() {
     try {
       const response = await api.get("/transfer/") 

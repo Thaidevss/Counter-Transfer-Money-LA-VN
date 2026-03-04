@@ -11,41 +11,34 @@
       </div>
       <div class="header-right">
         <a-space :size="12" class="header-controls">
-          <!-- Quick Stats -->
           <a-tooltip title="Total Transactions">
             <div class="quick-stat">
               <history-outlined class="stat-icon" />
               <span class="stat-number">{{ transactionsCount }}</span>
             </div>
           </a-tooltip>
-          
+
           <a-divider type="vertical" class="divider" />
-          
-          <!-- Export Button -->
-          <a-button 
+
+          <a-button
             type="primary"
             size="small"
             @click="handleExport"
             :loading="exportLoading"
             class="export-btn"
           >
-            <template #icon>
-              <export-outlined />
-            </template>
+            <template #icon><export-outlined /></template>
             Export
           </a-button>
-          
-          <!-- Refresh Button -->
-          <a-button 
-            type="text" 
+
+          <a-button
+            type="text"
             size="small"
-            @click="handleRefresh" 
+            @click="handleRefresh"
             :loading="loading"
             class="refresh-btn"
           >
-            <template #icon>
-              <reload-outlined />
-            </template>
+            <template #icon><reload-outlined /></template>
           </a-button>
         </a-space>
       </div>
@@ -55,54 +48,37 @@
     <a-row :gutter="[12, 12]" class="metrics-dashboard">
       <a-col :xs="24" :sm="12" :md="6">
         <div class="metric-card success" @click="handleStatClick('executed')">
-          <div class="metric-icon">
-            <check-circle-outlined />
-          </div>
+          <div class="metric-icon"><check-circle-outlined /></div>
           <div class="metric-content">
             <div class="metric-value">{{ stats.executed }}</div>
             <div class="metric-label">Executed</div>
-            <div class="metric-trend">
-              {{ executedRate }}% success rate
-            </div>
+            <div class="metric-trend">{{ executedRate }}% success rate</div>
           </div>
         </div>
       </a-col>
-      
       <a-col :xs="24" :sm="12" :md="6">
         <div class="metric-card warning" @click="handleStatClick('pending')">
-          <div class="metric-icon">
-            <clock-circle-outlined />
-          </div>
+          <div class="metric-icon"><clock-circle-outlined /></div>
           <div class="metric-content">
             <div class="metric-value">{{ stats.pending }}</div>
             <div class="metric-label">Pending</div>
-            <div class="metric-trend">
-              {{ pendingRate }}% pending rate
-            </div>
+            <div class="metric-trend">{{ pendingRate }}% pending rate</div>
           </div>
         </div>
       </a-col>
-      
       <a-col :xs="24" :sm="12" :md="6">
         <div class="metric-card danger" @click="handleStatClick('rejected')">
-          <div class="metric-icon">
-            <close-circle-outlined />
-          </div>
+          <div class="metric-icon"><close-circle-outlined /></div>
           <div class="metric-content">
             <div class="metric-value">{{ stats.rejected }}</div>
             <div class="metric-label">Rejected</div>
-            <div class="metric-trend">
-              {{ rejectedRate }}% rejection rate
-            </div>
+            <div class="metric-trend">{{ rejectedRate }}% rejection rate</div>
           </div>
         </div>
       </a-col>
-      
       <a-col :xs="24" :sm="12" :md="6">
         <div class="metric-card total" @click="handleStatClick('amount')">
-          <div class="metric-icon">
-            <dollar-outlined />
-          </div>
+          <div class="metric-icon"><dollar-outlined /></div>
           <div class="metric-content">
             <div class="metric-value">{{ formatCurrencyCompact(stats.totalAmount) }}</div>
             <div class="metric-label">Total Amount</div>
@@ -126,11 +102,9 @@
             size="small"
             class="search-input"
           >
-            <template #prefix>
-              <search-outlined />
-            </template>
+            <template #prefix><search-outlined /></template>
           </a-input-search>
-          
+
           <a-range-picker
             v-model:value="filters.dateRange"
             @change="handleDateChange"
@@ -139,7 +113,7 @@
             :placeholder="['Start Date', 'End Date']"
             class="date-picker"
           />
-          
+
           <a-select
             v-model:value="filters.status"
             placeholder="Status"
@@ -148,23 +122,13 @@
             @change="handleFilter"
             allow-clear
           >
-            <a-select-option value="EXECUTED">
-              <a-tag color="green" size="small">Executed</a-tag>
-            </a-select-option>
-            <a-select-option value="PENDING">
-              <a-tag color="orange" size="small">Pending</a-tag>
-            </a-select-option>
-            <a-select-option value="REJECTED">
-              <a-tag color="red" size="small">Rejected</a-tag>
-            </a-select-option>
-            <a-select-option value="APPROVED">
-              <a-tag color="blue" size="small">Approved</a-tag>
-            </a-select-option>
-            <a-select-option value="CANCELLED">
-              <a-tag color="grey" size="small">Cancelled</a-tag>
-            </a-select-option>
+            <a-select-option value="EXECUTED">Executed</a-select-option>
+            <a-select-option value="PENDING">Pending</a-select-option>
+            <a-select-option value="REJECTED">Rejected</a-select-option>
+            <a-select-option value="APPROVED">Approved</a-select-option>
+            <a-select-option value="CANCELLED">Cancelled</a-select-option>
           </a-select>
-          
+
           <a-select
             v-model:value="filters.currency"
             placeholder="Currency"
@@ -179,7 +143,7 @@
             <a-select-option value="LAK">LAK</a-select-option>
             <a-select-option value="VND">VND</a-select-option>
           </a-select>
-          
+
           <a-select
             v-model:value="filters.bankCode"
             placeholder="Bank"
@@ -189,24 +153,22 @@
             allow-clear
             :loading="banksLoading"
           >
-            <a-select-option 
-              v-for="bank in banks" 
+            <a-select-option
+              v-for="bank in banks"
               :key="bank.code"
               :value="bank.code"
             >
               {{ bank.name }}
             </a-select-option>
           </a-select>
-          
-          <a-button 
-            type="text" 
+
+          <a-button
+            type="text"
             size="small"
             @click="handleReset"
-            :loading="loading"
             class="reset-btn"
           >
-            <clear-outlined />
-            Reset
+            <clear-outlined /> Reset
           </a-button>
         </div>
       </div>
@@ -217,15 +179,12 @@
         <div class="view-toggle">
           <a-radio-group v-model:value="viewMode" size="small">
             <a-radio-button value="table">
-              <table-outlined />
-              Table View
+              <table-outlined /> Table View
             </a-radio-button>
             <a-radio-button value="card">
-              <appstore-outlined />
-              Card View
+              <appstore-outlined /> Card View
             </a-radio-button>
           </a-radio-group>
-          
           <div class="view-info">
             <a-tag color="blue">{{ filteredTransactions.length }} records</a-tag>
           </div>
@@ -241,16 +200,16 @@
             @change="handleTableChange"
             size="small"
             :scroll="{ x: 1400 }"
+            row-key="TRANSACTION_REF"
             class="banking-table"
           >
-            <!-- Transaction Ref -->
             <template #bodyCell="{ column, record }">
               <!-- Transaction Ref -->
               <template v-if="column.key === 'transactionRef'">
                 <div class="trans-ref-cell">
                   <div class="trans-ref-code">{{ record.TRANSACTION_REF || 'N/A' }}</div>
                   <div class="trans-meta">
-                    <span class="create-date">{{ formatDateShort(record.created_at?.$date || record.createdAt) }}</span>
+                    <span class="create-date">{{ formatDateShort(record.created_at) }}</span>
                     <span class="create-by">{{ record.CREATE_BY }}</span>
                   </div>
                 </div>
@@ -269,15 +228,15 @@
               <!-- Sender Info -->
               <template v-if="column.key === 'senderInfo'">
                 <div class="sender-cell">
-                  <div class="sender-name">{{ truncateText(record.SENDER_NAME, 20) }}</div>
-                  <div class="sender-id">{{ record.SENDER_REF || 'N/A' }}</div>
+                  <div class="sender-name">{{ truncateText(record.SENDER_NAME, 22) }}</div>
+                  <div class="sender-id">{{ record.SENDER_IDENTITY_NO || 'N/A' }}</div>
                 </div>
               </template>
 
               <!-- Beneficiary Info -->
               <template v-if="column.key === 'beneficiaryInfo'">
                 <div class="beneficiary-cell">
-                  <div class="beneficiary-name">{{ truncateText(record.ACCOUNT_NAME, 20) }}</div>
+                  <div class="beneficiary-name">{{ truncateText(record.ACCOUNT_NAME, 22) }}</div>
                   <div class="beneficiary-details">
                     <span class="account-no">{{ record.ACCOUNT_NO }}</span>
                     <span class="bank-code">{{ record.BANK_CODE }}</span>
@@ -312,17 +271,26 @@
                 </div>
               </template>
 
+              <!-- Fee -->
+              <template v-if="column.key === 'fee'">
+                <div class="fee-cell">
+                  <div class="fee-value">{{ formatCurrency(record.fee_amount || record.CHARGE) }}</div>
+                  <div class="fee-currency">{{ record.fee_currency || record.PAYOUT_CURRENCY }}</div>
+                </div>
+              </template>
+
               <!-- Actions -->
               <template v-if="column.key === 'actions'">
                 <div class="action-buttons">
                   <a-tooltip title="View Details">
-                    <a-button 
-                      size="small" 
+                    <a-button
+                      size="small"
                       type="link"
                       @click="handleViewDetail(record)"
+                      :loading="detailLoadingId === record.TRANSACTION_REF"
                       class="action-btn view"
                     >
-                      <eye-outlined />
+                      <eye-outlined v-if="detailLoadingId !== record.TRANSACTION_REF" />
                     </a-button>
                   </a-tooltip>
                 </div>
@@ -338,9 +306,7 @@
                   <p v-if="filters.status || filters.searchText || filters.currency || filters.bankCode">
                     Try adjusting your filters or search terms
                   </p>
-                  <p v-else>
-                    No transaction history available
-                  </p>
+                  <p v-else>No transaction history available</p>
                 </div>
               </div>
             </template>
@@ -350,12 +316,12 @@
         <!-- Card View -->
         <div v-else class="card-view">
           <a-row :gutter="[12, 12]">
-            <a-col 
-              v-for="transaction in paginatedTransactions" 
+            <a-col
+              v-for="transaction in paginatedTransactions"
               :key="transaction.TRANSACTION_REF || transaction._id"
               :xs="24" :sm="12" :lg="8" :xl="6"
             >
-              <TransactionCard 
+              <TransactionCard
                 :transaction="transaction"
                 @view="handleViewDetail"
                 :get-status-color="getStatusColor"
@@ -366,7 +332,6 @@
             </a-col>
           </a-row>
 
-          <!-- Pagination for Card View -->
           <div class="pagination-container" v-if="filteredTransactions.length > 0">
             <a-pagination
               v-model:current="pagination.current"
@@ -386,8 +351,11 @@
     <TransactionDetailModal
       :open="showDetailModal"
       :transaction="selectedTransaction"
+      :detail-data="transactionDetail"
+      :detail-loading="detailLoading"
       :agent-reference="selectedTransaction?.AGENT_REFERENCE || ''"
       :transaction-code="selectedTransaction?.TRANSACTION_CODE || ''"
+      :remittance-date="selectedTransaction?.remittance_date || ''"
       @update:open="showDetailModal = $event"
       @close="handleCloseDetail"
     />
@@ -411,79 +379,60 @@ import {
   ClockCircleOutlined,
   DollarOutlined,
   ClearOutlined,
-  FileSearchOutlined
+  FileSearchOutlined,
 } from '@ant-design/icons-vue'
 
-// Import stores with safety checks
-let bankStore = null
-let transactionStore = null
-
-try {
-  bankStore = useBankStore?.()
-  transactionStore = useTransactionStore?.()
-} catch (error) {
-  console.warn('Store initialization failed:', error)
-}
-
-// Components
 import TransactionCard from '../components/transaction/TransactionCard.vue'
 import TransactionDetailModal from '../components/transaction/TransactionDetailModal.vue'
 
-// State
+import { useTransactionStore } from '../stores/transaction'
+
+// ---- Store ----
+const transactionStore = useTransactionStore()
+
+// ---- State ----
 const loading = ref(false)
 const exportLoading = ref(false)
 const banksLoading = ref(false)
+const detailLoading = ref(false)
+const detailLoadingId = ref(null)     // เก็บ TRANSACTION_REF ที่กำลัง load
 const viewMode = ref('table')
 const showDetailModal = ref(false)
 const selectedTransaction = ref(null)
+const transactionDetail = ref(null)   // ข้อมูล detail จาก API
 
-// Filters
+// ---- Filters ----
 const filters = ref({
   dateRange: [],
   status: undefined,
   currency: undefined,
   bankCode: undefined,
-  minAmount: undefined,
-  maxAmount: undefined,
-  createdBy: undefined,
-  searchText: ''
+  searchText: '',
 })
 
-// Pagination
+// ---- Pagination ----
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 0
 })
 
-// Banks data
-const banks = ref([
-  { code: 'BANK001', name: 'Bank of Asia' },
-  { code: 'BANK002', name: 'European Bank' },
-  { code: 'BANK003', name: 'American Express' }
-])
+// ---- Banks ----
+const banks = ref([])
 
-// Computed properties with safety checks
-const allTransactions = computed(() => {
-  if (transactionStore && transactionStore.transactions) {
-    return transactionStore.transactions || []
-  }
-  return []
-})
+// ---- Computed ----
+const allTransactions = computed(() => transactionStore.transactions || [])
 
-const transactionsCount = computed(() => {
-  return allTransactions.value?.length || 0
-})
+const transactionsCount = computed(() => allTransactions.value.length)
 
 const filteredTransactions = computed(() => {
-  let filtered = [...(allTransactions.value || [])]
+  let filtered = [...allTransactions.value]
 
   // Filter by date range
-  if (filters.value.dateRange && filters.value.dateRange.length === 2) {
+  if (filters.value.dateRange?.length === 2) {
     const [start, end] = filters.value.dateRange
     filtered = filtered.filter(t => {
-      const createDate = dayjs(t.created_at?.$date || t.createdAt || t.CREATED_AT)
-      return createDate.isAfter(start) && createDate.isBefore(end)
+      const d = dayjs(t.created_at)
+      return d.isAfter(dayjs(start).startOf('day')) && d.isBefore(dayjs(end).endOf('day'))
     })
   }
 
@@ -492,7 +441,7 @@ const filteredTransactions = computed(() => {
     filtered = filtered.filter(t => t.status === filters.value.status)
   }
 
-  // Filter by currency
+  // Filter by sending currency
   if (filters.value.currency) {
     filtered = filtered.filter(t => t.SENDING_CURRENCY === filters.value.currency)
   }
@@ -502,136 +451,69 @@ const filteredTransactions = computed(() => {
     filtered = filtered.filter(t => t.BANK_CODE === filters.value.bankCode)
   }
 
-  // Filter by amount range
-  if (filters.value.minAmount !== undefined) {
-    filtered = filtered.filter(t => parseFloat(t.SENDING_AMOUNT || 0) >= filters.value.minAmount)
-  }
-  if (filters.value.maxAmount !== undefined) {
-    filtered = filtered.filter(t => parseFloat(t.SENDING_AMOUNT || 0) <= filters.value.maxAmount)
-  }
-
-  // Filter by created by
-  if (filters.value.createdBy) {
-    filtered = filtered.filter(t => t.CREATE_BY?.includes(filters.value.createdBy))
-  }
-
   // Filter by search text
   if (filters.value.searchText) {
     const search = filters.value.searchText.toLowerCase()
-    filtered = filtered.filter(t => {
-      return (
-        (t.TRANSACTION_REF && t.TRANSACTION_REF.toLowerCase().includes(search)) ||
-        (t.SENDER_NAME && t.SENDER_NAME.toLowerCase().includes(search)) ||
-        (t.ACCOUNT_NAME && t.ACCOUNT_NAME.toLowerCase().includes(search)) ||
-        (t.ACCOUNT_NO && t.ACCOUNT_NO.toString().includes(search)) ||
-        (t.SENDER_REF && t.SENDER_REF.toLowerCase().includes(search))
-      )
-    })
+    filtered = filtered.filter(t =>
+      t.TRANSACTION_REF?.toLowerCase().includes(search) ||
+      t.SENDER_NAME?.toLowerCase().includes(search) ||
+      t.ACCOUNT_NAME?.toLowerCase().includes(search) ||
+      t.ACCOUNT_NO?.toString().includes(search) ||
+      t.SENDER_IDENTITY_NO?.toLowerCase().includes(search)
+    )
   }
 
-  // Sort by date (newest first)
-  return filtered.sort((a, b) => {
-    const dateA = new Date(a.created_at?.$date || a.createdAt || a.CREATED_AT || 0)
-    const dateB = new Date(b.created_at?.$date || b.createdAt || b.CREATED_AT || 0)
-    return dateB - dateA
-  })
+  // Sort newest first
+  return filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
 })
 
 const paginatedTransactions = computed(() => {
   const start = (pagination.value.current - 1) * pagination.value.pageSize
-  const end = start + pagination.value.pageSize
-  return filteredTransactions.value.slice(start, end)
+  return filteredTransactions.value.slice(start, start + pagination.value.pageSize)
 })
 
-// Statistics with safety checks
 const stats = computed(() => {
-  const data = allTransactions.value || []
-  const total = data.length
-  const executed = data.filter(t => t.status === 'EXECUTED').length
-  const pending = data.filter(t => t.status === 'PENDING').length
-  const rejected = data.filter(t => t.status === 'REJECTED').length
-  const totalAmount = data.reduce((sum, t) => sum + parseFloat(t.SENDING_AMOUNT || 0), 0)
-  
-  return { total, executed, pending, rejected, totalAmount }
+  const data = allTransactions.value
+  return {
+    total: data.length,
+    executed: data.filter(t => t.status === 'EXECUTED').length,
+    pending: data.filter(t => t.status === 'PENDING').length,
+    rejected: data.filter(t => t.status === 'REJECTED').length,
+    totalAmount: data.reduce((sum, t) => sum + parseFloat(t.SENDING_AMOUNT || 0), 0),
+  }
 })
 
 const executedRate = computed(() => {
-  const total = allTransactions.value?.length || 0
-  const executed = stats.value.executed || 0
-  if (total === 0) return 0
-  return Math.round((executed / total) * 100)
+  const total = allTransactions.value.length
+  return total === 0 ? 0 : Math.round((stats.value.executed / total) * 100)
 })
-
 const pendingRate = computed(() => {
-  const total = allTransactions.value?.length || 0
-  const pending = stats.value.pending || 0
-  if (total === 0) return 0
-  return Math.round((pending / total) * 100)
+  const total = allTransactions.value.length
+  return total === 0 ? 0 : Math.round((stats.value.pending / total) * 100)
 })
-
 const rejectedRate = computed(() => {
-  const total = allTransactions.value?.length || 0
-  const rejected = stats.value.rejected || 0
-  if (total === 0) return 0
-  return Math.round((rejected / total) * 100)
+  const total = allTransactions.value.length
+  return total === 0 ? 0 : Math.round((stats.value.rejected / total) * 100)
 })
-
 const avgAmount = computed(() => {
-  const data = allTransactions.value || []
+  const data = allTransactions.value
   if (data.length === 0) return 0
-  const total = data.reduce((sum, t) => sum + parseFloat(t.SENDING_AMOUNT || 0), 0)
-  return total / data.length
+  return stats.value.totalAmount / data.length
 })
 
-// Table columns
+// ---- Table Columns ----
 const columns = ref([
-  {
-    title: 'Transaction ID',
-    key: 'transactionRef',
-    width: 180,
-    fixed: 'left'
-  },
-  {
-    title: 'Status',
-    key: 'status',
-    width: 100
-  },
-  {
-    title: 'Sender',
-    key: 'senderInfo',
-    width: 160,
-    ellipsis: true
-  },
-  {
-    title: 'Beneficiary',
-    key: 'beneficiaryInfo',
-    width: 180,
-    ellipsis: true
-  },
-  {
-    title: 'Amount',
-    key: 'amount',
-    width: 120
-  },
-  {
-    title: 'Payout',
-    key: 'payoutAmount',
-    width: 120
-  },
-  {
-    title: 'FX Rate',
-    key: 'fxRate',
-    width: 100
-  },
-  {
-    title: 'Actions',
-    key: 'actions',
-    width: 80,
-    fixed: 'right'
-  }
+  { title: 'Transaction ID', key: 'transactionRef', width: 190, fixed: 'left' },
+  { title: 'Status', key: 'status', width: 110 },
+  { title: 'Sender', key: 'senderInfo', width: 170, ellipsis: true },
+  { title: 'Beneficiary', key: 'beneficiaryInfo', width: 185, ellipsis: true },
+  { title: 'Amount', key: 'amount', width: 120 },
+  { title: 'Payout', key: 'payoutAmount', width: 120 },
+  { title: 'FX Rate', key: 'fxRate', width: 100 },
+  { title: 'Fee', key: 'fee', width: 100 },
+  { title: 'Actions', key: 'actions', width: 80, fixed: 'right' },
 ])
 
-// Table pagination
 const tablePagination = computed(() => ({
   current: pagination.value.current,
   pageSize: pagination.value.pageSize,
@@ -639,84 +521,64 @@ const tablePagination = computed(() => ({
   showSizeChanger: true,
   showQuickJumper: true,
   size: 'small',
-  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} transactions`
+  showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} transactions`,
 }))
 
-// Methods
-const getStatusColor = (status) => {
-  const colors = {
-    'EXECUTED': 'green',
-    'PENDING': 'orange',
-    'REJECTED': 'red',
-    'APPROVED': 'blue',
-    'CANCELLED': 'grey'
-  }
-  return colors[status] || 'default'
-}
+// ---- Helpers ----
+const getStatusColor = (status) => ({
+  SUCCESS: 'green',
+  PENDING: 'orange',
+  REJECTED: 'red',
+  APPROVED: 'blue',
+  CANCELLED: 'grey',
+  FAILED: 'red',
+  AUTHORIZED_LEVEL1: 'cyan',
+  AUTHORIZED_LEVEL2: 'cyan',
+})[status] || 'default'
 
-const getStatusIcon = (status) => {
-  const icons = {
-    'EXECUTED': CheckCircleOutlined,
-    'PENDING': ClockCircleOutlined,
-    'REJECTED': CloseCircleOutlined,
-    'APPROVED': CheckCircleOutlined,
-    'CANCELLED': CloseCircleOutlined
-  }
-  return icons[status] || ClockCircleOutlined
-}
+const getStatusIcon = (status) => ({
+  EXECUTED: CheckCircleOutlined,
+  PENDING: ClockCircleOutlined,
+  REJECTED: CloseCircleOutlined,
+  APPROVED: CheckCircleOutlined,
+  CANCELLED: CloseCircleOutlined,
+})[status] || ClockCircleOutlined
 
 const formatCurrency = (amount) => {
-  if (!amount) return '0'
+  if (!amount && amount !== 0) return '0'
   const num = parseFloat(amount)
-  if (isNaN(num)) return amount
-  
-  if (num >= 1000000000) {
-    return (num / 1000000000).toFixed(2) + 'B'
-  } else if (num >= 1000000) {
-    return (num / 1000000).toFixed(2) + 'M'
-  } else if (num >= 1000) {
-    return (num / 1000).toFixed(1) + 'K'
-  }
-  
-  return num.toLocaleString('en-US', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  })
+  if (isNaN(num)) return String(amount)
+  if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B'
+  if (num >= 1_000_000) return (num / 1_000_000).toFixed(2) + 'M'
+  if (num >= 1_000) return (num / 1_000).toFixed(1) + 'K'
+  return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 }
 
 const formatCurrencyCompact = (amount) => {
-  if (!amount) return '0'
+  if (!amount && amount !== 0) return '0'
   const num = parseFloat(amount)
-  if (isNaN(num)) return amount
-  
-  if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + 'M'
-  } else if (num >= 1000) {
-    return (num / 1000).toFixed(0) + 'K'
-  }
-  
+  if (isNaN(num)) return '0'
+  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + 'M'
+  if (num >= 1_000) return (num / 1_000).toFixed(0) + 'K'
   return num.toFixed(0)
 }
 
 const formatDateShort = (dateString) => {
   if (!dateString) return '-'
   try {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  } catch (error) {
+    return dayjs(dateString).format('DD MMM YYYY HH:mm')
+  } catch {
     return dateString
   }
 }
 
 const truncateText = (text, maxLength) => {
   if (!text) return ''
-  if (text.length <= maxLength) return text
-  return text.substring(0, maxLength) + '...'
+  return text.length <= maxLength ? text : text.substring(0, maxLength) + '...'
 }
 
-const handleFilter = () => {
-  pagination.value.current = 1
-}
+// ---- Event Handlers ----
+const handleFilter = () => { pagination.value.current = 1 }
 
 const handleDateChange = (dates) => {
   filters.value.dateRange = dates
@@ -724,16 +586,7 @@ const handleDateChange = (dates) => {
 }
 
 const handleReset = () => {
-  filters.value = {
-    dateRange: [],
-    status: undefined,
-    currency: undefined,
-    bankCode: undefined,
-    minAmount: undefined,
-    maxAmount: undefined,
-    createdBy: undefined,
-    searchText: ''
-  }
+  filters.value = { dateRange: [], status: undefined, currency: undefined, bankCode: undefined, searchText: '' }
   pagination.value.current = 1
 }
 
@@ -744,10 +597,9 @@ const handleRefresh = async () => {
 const handleExport = async () => {
   try {
     exportLoading.value = true
-    // Simulate export
     await new Promise(resolve => setTimeout(resolve, 1000))
     message.success(`Exported ${filteredTransactions.value.length} transactions`)
-  } catch (error) {
+  } catch {
     message.error('Failed to export transactions')
   } finally {
     exportLoading.value = false
@@ -755,49 +607,72 @@ const handleExport = async () => {
 }
 
 const handleStatClick = (statType) => {
-  switch(statType) {
-    case 'executed':
-      filters.value.status = 'EXECUTED'
-      break
-    case 'pending':
-      filters.value.status = 'PENDING'
-      break
-    case 'rejected':
-      filters.value.status = 'REJECTED'
-      break
-    default:
-      filters.value.status = undefined
-  }
+  const map = { executed: 'EXECUTED', pending: 'PENDING', rejected: 'REJECTED' }
+  filters.value.status = map[statType] || undefined
   handleFilter()
 }
 
 const handleTableChange = (pag) => {
-  pagination.value = {
-    ...pagination.value,
-    current: pag.current,
-    pageSize: pag.pageSize
-  }
+  pagination.value.current = pag.current
+  pagination.value.pageSize = pag.pageSize
 }
 
-const handleViewDetail = (transaction) => {
+/**
+ * กด View Detail:
+ * สร้าง body { agent_reference, transaction_code, remittance_date } แล้วเรียก API
+ */
+const handleViewDetail = async (transaction) => {
   selectedTransaction.value = transaction
+  transactionDetail.value = null
   showDetailModal.value = true
+
+  // ตรวจสอบว่ามีข้อมูลที่จำเป็นครบ
+  const agentRef = transaction.AGENT_REFERENCE
+  const txCode = transaction.TRANSACTION_CODE
+  const remittanceDate = transaction.remittance_date
+
+  if (!agentRef || !txCode || !remittanceDate) {
+    console.warn('Missing required fields for view detail:', { agentRef, txCode, remittanceDate })
+    message.warning('Missing transaction data: ' + JSON.stringify({ agentRef, txCode, remittanceDate }))
+    return
+  }
+
+  try {
+    detailLoading.value = true
+    detailLoadingId.value = transaction.TRANSACTION_REF
+
+    const body = {
+      agent_reference: agentRef,
+      transaction_code: txCode,
+      remittance_date: remittanceDate,
+    }
+
+    console.log('📤 View Detail Body:', body)
+
+    const result = await transactionStore.viewTransactionDetail(body)
+    transactionDetail.value = result?.data || result || null
+  } catch (err) {
+    console.error('Failed to load transaction detail:', err)
+    message.error('Failed to load transaction detail')
+  } finally {
+    detailLoading.value = false
+    detailLoadingId.value = null
+  }
 }
 
 const handleCloseDetail = () => {
   showDetailModal.value = false
   selectedTransaction.value = null
+  transactionDetail.value = null
 }
 
+// ---- Data Loading ----
 const loadTransactions = async () => {
   try {
     loading.value = true
-    if (transactionStore && transactionStore.fetchAllTransactions) {
-      await transactionStore.fetchAllTransactions()
-    }
-    pagination.value.total = filteredTransactions.value.length
-  } catch (error) {
-    console.error('Error loading transactions:', error)
+    await transactionStore.fetchTransfers()
+  } catch (err) {
+    console.error('Error loading transactions:', err)
     message.error('Failed to load transactions')
   } finally {
     loading.value = false
@@ -805,43 +680,46 @@ const loadTransactions = async () => {
 }
 
 const loadBanks = async () => {
+  // Load banks จาก unique BANK_CODE ใน transactions หรือจาก API ถ้ามี
   try {
     banksLoading.value = true
-    if (bankStore && bankStore.fetchBanks) {
-      await bankStore.fetchBanks()
-      banks.value = bankStore.banks || banks.value
-    }
-  } catch (error) {
-    console.error('Error loading banks:', error)
+    // ถ้ามี bankStore ให้ uncomment:
+    // const bankStore = useBankStore()
+    // await bankStore.fetchBanks()
+    // banks.value = bankStore.banks || []
   } finally {
     banksLoading.value = false
   }
 }
 
+// Auto-populate bank list จาก transactions ที่โหลดมา
+watch(allTransactions, (txList) => {
+  if (!txList.length) return
+  const uniqueBanks = [...new Set(txList.map(t => t.BANK_CODE).filter(Boolean))]
+  if (uniqueBanks.length && !banks.value.length) {
+    banks.value = uniqueBanks.map(code => ({ code, name: code }))
+  }
+})
+
 onMounted(async () => {
-  console.log('🚀 Transaction History Component mounted')
   await loadTransactions()
   await loadBanks()
 })
 
-// Watch for filter changes to update pagination
+// Reset page เมื่อ filtered data น้อยกว่า current page
 watch(
   () => filteredTransactions.value.length,
-  (newLength) => {
-    if (newLength < (pagination.value.current - 1) * pagination.value.pageSize) {
-      pagination.value.current = 1
-    }
+  (newLen) => {
+    const maxPage = Math.ceil(newLen / pagination.value.pageSize) || 1
+    if (pagination.value.current > maxPage) pagination.value.current = 1
   }
 )
 
-// Watch view mode change
-watch(
-  () => viewMode.value,
-  (newMode) => {
-    pagination.value.current = 1
-    pagination.value.pageSize = newMode === 'table' ? 10 : 12
-  }
-)
+// Reset page size เมื่อเปลี่ยน view mode
+watch(() => viewMode.value, (newMode) => {
+  pagination.value.current = 1
+  pagination.value.pageSize = newMode === 'table' ? 10 : 12
+})
 </script>
 
 <style scoped>
@@ -862,16 +740,12 @@ watch(
   justify-content: space-between;
   align-items: flex-start;
   color: white;
-  box-shadow: 0 4px 20px rgba(109, 40, 217, 0.15);
-}
-
-.header-left {
-  flex: 1;
+  box-shadow: 0 4px 20px rgba(10, 20, 110, 0.15);
 }
 
 .module-tag {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
   color: white;
   font-size: 11px;
   font-weight: 600;
@@ -884,29 +758,24 @@ watch(
   font-weight: 700;
   margin: 0 0 4px 0;
   color: white;
-  letter-spacing: -0.3px;
 }
 
 .sub-title {
   font-size: 13px;
   opacity: 0.9;
   margin: 0;
-  font-weight: 400;
 }
 
-.header-right {
-  display: flex;
-  align-items: center;
-}
+.header-right { display: flex; align-items: center; }
 
 .header-controls {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255,255,255,0.1);
   backdrop-filter: blur(10px);
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255,255,255,0.2);
 }
 
 .quick-stat {
@@ -914,56 +783,38 @@ watch(
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255,255,255,0.2);
   border-radius: 6px;
-  cursor: default;
 }
 
-.stat-icon {
-  font-size: 14px;
-  opacity: 0.9;
-}
-
-.stat-number {
-  font-weight: 700;
-  font-size: 14px;
-}
+.stat-icon { font-size: 14px; opacity: 0.9; }
+.stat-number { font-weight: 700; font-size: 14px; }
 
 .divider {
   height: 20px;
-  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-left: 1px solid rgba(255,255,255,0.3);
   margin: 0 8px;
 }
 
 .export-btn {
   background: white;
-  color: #6d28d9;
+  color: #0A146E;
   border: 1px solid white;
   font-weight: 600;
-  padding: 4px 12px;
   height: 28px;
 }
 
-.export-btn:hover {
-  background: #f8fafc;
-  color: #6d28d9;
-  border-color: white;
-}
+.export-btn:hover { background: #f8fafc; color: #0A146E; }
 
 .refresh-btn {
   color: white;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255,255,255,0.3);
 }
 
-.refresh-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-}
+.refresh-btn:hover { background: rgba(255,255,255,0.1); color: white; }
 
-/* Metrics Dashboard */
-.metrics-dashboard {
-  margin-bottom: 24px;
-}
+/* Metrics */
+.metrics-dashboard { margin-bottom: 24px; }
 
 .metric-card {
   background: white;
@@ -993,64 +844,20 @@ watch(
   justify-content: center;
   font-size: 20px;
   color: white;
+  flex-shrink: 0;
 }
 
-.metric-card.success .metric-icon {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-}
+.metric-card.success .metric-icon { background: linear-gradient(135deg, #10b981, #059669); }
+.metric-card.warning .metric-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.metric-card.danger .metric-icon  { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.metric-card.total .metric-icon   { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
 
-.metric-card.warning .metric-icon {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-}
-
-.metric-card.danger .metric-icon {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-}
-
-.metric-card.total .metric-icon {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-}
-
-.metric-content {
-  flex: 1;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1e293b;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  margin-bottom: 2px;
-}
-
-.metric-trend {
-  font-size: 11px;
-  font-weight: 600;
-  color: #10b981;
-}
-
-.metric-card.warning .metric-trend {
-  color: #f59e0b;
-}
-
-.metric-card.danger .metric-trend {
-  color: #ef4444;
-}
-
-.metric-sub {
-  font-size: 11px;
-  color: #94a3b8;
-  margin-top: 2px;
-}
+.metric-value { font-size: 24px; font-weight: 700; color: #1e293b; line-height: 1; margin-bottom: 4px; }
+.metric-label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px; }
+.metric-trend { font-size: 11px; font-weight: 600; color: #10b981; }
+.metric-card.warning .metric-trend { color: #f59e0b; }
+.metric-card.danger .metric-trend  { color: #ef4444; }
+.metric-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
 /* Main Content */
 .main-content {
@@ -1074,26 +881,13 @@ watch(
   flex-wrap: wrap;
 }
 
-.search-input {
-  font-size: 12px;
-}
+.date-picker { width: 220px; }
 
-.date-picker {
-  width: 220px;
-}
+.reset-btn { color: #64748b; }
+.reset-btn:hover { color: #0A146E; }
 
-.reset-btn {
-  color: #64748b;
-}
-
-.reset-btn:hover {
-  color: #6d28d9;
-}
-
-/* Transactions Section */
-.transactions-section {
-  margin-top: 20px;
-}
+/* Table */
+.transactions-section { margin-top: 20px; }
 
 .view-toggle {
   display: flex;
@@ -1104,20 +898,7 @@ watch(
   border-bottom: 1px solid #e2e8f0;
 }
 
-.view-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Table Container */
-.table-container {
-  overflow-x: auto;
-}
-
-.banking-table {
-  font-size: 12px;
-}
+.table-container { overflow-x: auto; }
 
 :deep(.banking-table .ant-table-thead > tr > th) {
   background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
@@ -1142,40 +923,21 @@ watch(
 }
 
 /* Cell Styles */
-.trans-ref-cell {
-  line-height: 1.2;
-}
+.trans-ref-cell { line-height: 1.3; }
 
 .trans-ref-code {
   font-family: 'Monaco', 'Menlo', monospace;
   font-size: 11px;
   font-weight: 600;
-  color: #6d28d9;
-  margin-bottom: 2px;
+  color: #0A146E;
+  margin-bottom: 3px;
 }
 
-.trans-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+.trans-meta { display: flex; flex-direction: column; gap: 1px; }
+.create-date { font-size: 10px; color: #475569; font-weight: 500; }
+.create-by   { font-size: 10px; color: #94a3b8; }
 
-.create-date {
-  font-size: 10px;
-  color: #475569;
-  font-weight: 500;
-}
-
-.create-by {
-  font-size: 10px;
-  color: #94a3b8;
-}
-
-.status-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.status-cell { display: flex; flex-direction: column; gap: 4px; }
 
 .status-tag {
   font-weight: 600;
@@ -1188,81 +950,26 @@ watch(
   font-size: 10px;
 }
 
-.sender-cell,
-.beneficiary-cell {
-  line-height: 1.2;
-}
+.sender-name, .beneficiary-name { font-size: 11px; color: #1e293b; font-weight: 600; margin-bottom: 2px; }
+.sender-id, .beneficiary-details { font-size: 10px; color: #64748b; }
+.beneficiary-details { display: flex; justify-content: space-between; gap: 8px; }
+.account-no, .bank-code { font-family: 'Monaco', 'Menlo', monospace; }
 
-.sender-name,
-.beneficiary-name {
-  font-size: 11px;
-  color: #1e293b;
-  font-weight: 600;
-  margin-bottom: 2px;
-}
+.amount-cell, .payout-cell { line-height: 1.3; }
+.amount-main { font-size: 13px; font-weight: 700; color: #0A146E; margin-bottom: 2px; }
+.amount-details { display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
+.currency { font-size: 10px; color: #64748b; font-weight: 600; }
 
-.sender-id,
-.beneficiary-details {
-  font-size: 10px;
-  color: #64748b;
-}
+.fee-cell { line-height: 1.3; }
+.fee-value { font-size: 12px; font-weight: 600; color: #ef4444; margin-bottom: 2px; }
+.fee-currency { font-size: 10px; color: #94a3b8; }
 
-.beneficiary-details {
-  display: flex;
-  justify-content: space-between;
-}
-
-.account-no,
-.bank-code {
-  font-family: 'Monaco', 'Menlo', monospace;
-}
-
-.amount-cell,
-.payout-cell {
-  line-height: 1.2;
-}
-
-.amount-main {
-  font-size: 13px;
-  font-weight: 700;
-  color: #6d28d9;
-  margin-bottom: 2px;
-}
-
-.amount-details,
-.currency {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: #64748b;
-}
-
-.currency {
-  font-weight: 600;
-}
-
-.fx-cell {
-  text-align: center;
-}
-
-.fx-value {
-  font-size: 11px;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 2px;
-}
-
-.fx-label {
-  font-size: 9px;
-  color: #64748b;
-  text-transform: uppercase;
-}
+.fx-cell { text-align: center; }
+.fx-value { font-size: 11px; font-weight: 600; color: #1e293b; margin-bottom: 2px; }
+.fx-label { font-size: 9px; color: #64748b; text-transform: uppercase; }
 
 /* Action Buttons */
-.action-buttons {
-  display: flex;
-  gap: 4px;
-}
+.action-buttons { display: flex; gap: 4px; }
 
 .action-btn {
   width: 28px;
@@ -1278,129 +985,35 @@ watch(
   transition: all 0.2s ease;
 }
 
-.action-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(10, 20, 110, 0.1);
-}
-
-.action-btn.view:hover {
-  border-color: #3b82f6;
-  color: #3b82f6;
-  background: #eff6ff;
-}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(10,20,110,0.1); }
+.action-btn.view:hover { border-color: #3b82f6; color: #3b82f6; background: #eff6ff; }
 
 /* Empty State */
-.empty-state {
-  text-align: center;
-  padding: 40px 20px;
-}
-
-.empty-icon {
-  font-size: 48px;
-  color: #cbd5e1;
-  margin-bottom: 16px;
-}
-
-.empty-text h3 {
-  color: #64748b;
-  font-size: 16px;
-  margin-bottom: 8px;
-}
-
-.empty-text p {
-  color: #94a3b8;
-  font-size: 13px;
-  margin: 0;
-}
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-icon { font-size: 48px; color: #cbd5e1; margin-bottom: 16px; }
+.empty-text h3 { color: #64748b; font-size: 16px; margin-bottom: 8px; }
+.empty-text p  { color: #94a3b8; font-size: 13px; margin: 0; }
 
 /* Card View */
-.card-view {
-  min-height: 300px;
-}
+.card-view { min-height: 300px; }
+.pagination-container { margin-top: 24px; text-align: center; }
 
-.pagination-container {
-  margin-top: 24px;
-  text-align: center;
-}
+:deep(.ant-pagination) { margin-top: 24px; }
 
-:deep(.ant-pagination) {
-  margin-top: 24px;
-}
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-  .filter-section {
-    flex-wrap: wrap;
-  }
-  
-  .date-picker {
-    width: 200px;
-  }
-}
-
+/* Responsive */
 @media (max-width: 768px) {
-  .transaction-history-container {
-    padding: 12px;
-  }
-  
-  .banking-header {
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px;
-  }
-  
-  .header-controls {
-    flex-wrap: wrap;
-  }
-  
-  .main-title {
-    font-size: 20px;
-  }
-  
-  .sub-title {
-    font-size: 12px;
-  }
-  
-  .filter-section {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  .search-input,
-  .date-picker {
-    width: 100% !important;
-  }
-  
-  .view-toggle {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  
-  .view-info {
-    justify-content: flex-start;
-  }
+  .transaction-history-container { padding: 12px; }
+  .banking-header { flex-direction: column; gap: 16px; padding: 16px; }
+  .main-title { font-size: 20px; }
+  .filter-section { flex-direction: column; align-items: stretch; }
+  .search-input, .date-picker { width: 100% !important; }
+  .view-toggle { flex-direction: column; align-items: stretch; gap: 12px; }
 }
 
 @media (max-width: 480px) {
-  .transaction-history-container {
-    padding: 8px;
-  }
-  
-  .main-title {
-    font-size: 18px;
-  }
-  
-  .metric-value {
-    font-size: 18px;
-  }
-  
-  .amount-main {
-    font-size: 12px;
-  }
-  
-  :deep(.ant-pagination) {
-    font-size: 12px;
-  }
+  .transaction-history-container { padding: 8px; }
+  .main-title { font-size: 18px; }
+  .metric-value { font-size: 18px; }
+  .amount-main { font-size: 12px; }
 }
 </style>

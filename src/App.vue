@@ -20,163 +20,206 @@
         @click="handleMenuClick"
         style="overflow: auto; height: calc(100vh - 84px)"
       >
-        <a-menu-item key="/">
-          <desktop-outlined style="font-size: 16px"/>
-          <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.newTransfer') }}</span>
-        </a-menu-item>
-        
-        <a-sub-menu key="sub1">
-          <template #title>
-            <span>
-              <SwapOutlined style="font-size: 18px"/>
-              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.myTransfer') }}</span>
-            </span>
-          </template>
-          <a-menu-item key="/transfer/pending">
-            <UndoOutlined spin style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
-          </a-menu-item>
-          <a-menu-item key="/transfer/authorized">
-            <CheckCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
-          </a-menu-item>
-          <a-menu-item key="/transfer/rejected">
-            <CloseCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
-          </a-menu-item>
-          <a-menu-item key="/transfer/deleted">
-            <DeleteOutlined style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
-          </a-menu-item>
-        </a-sub-menu>
-        
-        <!-- Authorize Transfer Menu - show only checker -->
-        <a-sub-menu 
-          key="sub2" 
-          v-if="showAuthorizeMenu"
-        >
-          <template #title>
-            <span>
-              <AuditOutlined style="font-size: 18px" />
-              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorize') }}</span>
-            </span>
-          </template>
-          <a-menu-item 
-            key="/authorization/level1" 
-            v-if="showApproveL1Menu"
-          >
-            <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level1') }}</span>
-          </a-menu-item>
-          <a-menu-item 
-            key="/authorized/level1" 
-            v-if="showApproveL1Menu"
-          >
-            <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level1') }}</span>
-          </a-menu-item>
-          <a-menu-item 
-            key="/authorization/level2" 
-            v-if="showApproveL2Menu"
-          >
-            <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level2') }}</span>
-          </a-menu-item>
-          <a-menu-item 
-            key="/authorized/level2" 
-            v-if="showApproveL2Menu"
-          >
-            <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level2') }}</span>
-          </a-menu-item>
-        </a-sub-menu>   
-        
-        <a-menu-item key="/upload/contact">
-          <desktop-outlined style="font-size: 18px" />
-          <span style="font-size: 12px; font-weight: 500; color: white">UPLOAD CONTACT</span>
-        </a-menu-item>
-        <!-- <a-menu-item key="/upload/contact-authorization">
-          <file-outlined style="font-size: 18px" />
-          <span style="font-size: 12px; font-weight: 500; color: white">AUTH UPLOAD CONTACT</span>
-        </a-menu-item> -->
-        <!-- Authorize Transfer Menu - show only checker -->
-        <a-sub-menu 
-          key="sub4" 
-          v-if="showAuthorizeMenu"
-        >
-          <template #title>
-            <span>
-              <AuditOutlined style="font-size: 18px" />
-              <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZE UPLOAD</span>
-            </span>
-          </template>
-          <a-menu-item 
-            key="/transfer/upload/contact-authorization" 
-          >
-            <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZATION</span>
-          </a-menu-item>
-          <a-menu-item 
-            key="/transfer/upload/contact-authorized" 
-          >
-            <CheckCircleOutlined style="font-size: 18px" />
-            <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZED</span>
-          </a-menu-item>
-        </a-sub-menu>   
-        <a-sub-menu key="sub3">
-          <template #title>
-            <span>
-              <SwapOutlined style="font-size: 18px"/>
-              <span style="font-size: 12px; font-weight: 500; color: white">MY UPLOAD CONTACT</span>
-            </span>
-          </template>
-          <a-menu-item key="/transfer/upload/pending">
-            <UndoOutlined spin style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
-          </a-menu-item>
-          <a-menu-item key="/transfer/upload/authorized">
-            <CheckCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
-          </a-menu-item>
-          <a-menu-item key="/transfer/upload/rejected">
-            <CloseCircleOutlined style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
-          </a-menu-item>
-          <a-menu-item key="/transfer/upload/deleted">
-            <DeleteOutlined style="font-size: 18px"/>
-            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
-          </a-menu-item>
-        </a-sub-menu>
+        <!-- ===== SECTION: For RBD ===== -->
+        <template v-if="showRBDSection">
+          <div class="menu-section-divider">
+            <span class="menu-section-label" v-if="!collapsed">For RBD</span>
+            <span class="menu-section-label-collapsed" v-else title="For RBD">RBD</span>
+            <div class="menu-section-line"></div>
+          </div>
 
-        <a-menu-item key="/transactions">
-          <OrderedListOutlined style="font-size: 18px" />
-          <span style="font-size: 12px; font-weight: 500; color: white">
-            {{ $t('app.menu.transactions') }}
-          </span>
-        </a-menu-item>
-        <a-menu-item key="/report">
-          <FileTextOutlined style="font-size: 18px" />
-          <span style="font-size: 12px; font-weight: 500; color: white">
-            REPORT
-          </span>
-        </a-menu-item>
-        <a-menu-item key="/transfer-logs">
-          <FieldTimeOutlined style="font-size: 18px" />
-          <span style="font-size: 12px; font-weight: 500; color: white">
-            TRANSFER LOGS IT
-          </span>
-        </a-menu-item>
-        <a-menu-item key="/upload-logs">
-          <FieldTimeOutlined style="font-size: 18px" />
-          <span style="font-size: 12px; font-weight: 500; color: white">
-            UPLOAD LOGS IT
-          </span>
-        </a-menu-item>
+          <a-menu-item key="/">
+            <desktop-outlined style="font-size: 16px"/>
+            <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.newTransfer') }}</span>
+          </a-menu-item>
+          
+          <a-sub-menu key="sub1">
+            <template #title>
+              <span>
+                <SwapOutlined style="font-size: 18px"/>
+                <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.myTransfer') }}</span>
+              </span>
+            </template>
+            <a-menu-item key="/transfer/pending">
+              <UndoOutlined spin style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
+            </a-menu-item>
+            <a-menu-item key="/transfer/authorized">
+              <CheckCircleOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized') }}</span>
+            </a-menu-item>
+            <a-menu-item key="/transfer/rejected">
+              <CloseCircleOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
+            </a-menu-item>
+            <a-menu-item key="/transfer/deleted">
+              <DeleteOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
+            </a-menu-item>
+          </a-sub-menu>
+
+          <a-menu-item key="/transactions">
+            <OrderedListOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">
+              {{ $t('app.menu.transactions') }}
+            </span>
+          </a-menu-item>
+
+          <a-menu-item key="/reports/rbd">
+            <FileTextOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">
+              {{ $t('app.menu.reports') }} [ RBD ]
+            </span>
+          </a-menu-item>
+        </template>
+
+        <!-- ===== Authorize Transfer Menu ===== -->
+        <!--
+          แยกออกมานอก showRBDSection โดยเฉพาะ
+          เพื่อให้ IPD checker (LVB010011) เห็น Level 2 ได้
+          และ checker แผนกอื่นเห็น Level 1 ได้
+          
+          Matrix:
+            checker + ไม่ใช่ IPD  → เห็น L1 เท่านั้น
+            checker + เป็น IPD    → เห็น L2 เท่านั้น
+            Super user (IT)       → เห็นทั้ง L1 และ L2
+            teller / admin        → ไม่เห็นเลย
+        -->
+        <template v-if="showAuthorizeMenu">
+          <div class="menu-section-divider">
+            <span class="menu-section-label" v-if="!collapsed">Authorize</span>
+            <span class="menu-section-label-collapsed" v-else title="Authorize">AUTH</span>
+            <div class="menu-section-line"></div>
+          </div>
+
+          <a-sub-menu key="sub2">
+            <template #title>
+              <span>
+                <AuditOutlined style="font-size: 18px" />
+                <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorize') }}</span>
+              </span>
+            </template>
+
+            <!-- Level 1: checker ทุกคน ยกเว้น IPD (LVB010011) -->
+            <a-menu-item 
+              key="/authorization/level1" 
+              v-if="showApproveL1Menu"
+            >
+              <CheckCircleOutlined style="font-size: 18px" />
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level1') }}</span>
+            </a-menu-item>
+            <a-menu-item 
+              key="/authorized/level1" 
+              v-if="showApproveL1Menu"
+            >
+              <CheckCircleOutlined style="font-size: 18px" />
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level1') }}</span>
+            </a-menu-item>
+
+            <!-- Level 2: เฉพาะ checker IPD (LVB010011) เท่านั้น -->
+            <a-menu-item 
+              key="/authorization/level2" 
+              v-if="showApproveL2Menu"
+            >
+              <CheckCircleOutlined style="font-size: 18px" />
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorization_level2') }}</span>
+            </a-menu-item>
+            <a-menu-item 
+              key="/authorized/level2" 
+              v-if="showApproveL2Menu"
+            >
+              <CheckCircleOutlined style="font-size: 18px" />
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.authorized_level2') }}</span>
+            </a-menu-item>
+          </a-sub-menu>
+        </template>
+
+        <!-- ===== SECTION: For IPD ===== -->
+        <template v-if="showIPDSection">
+          <div class="menu-section-divider">
+            <span class="menu-section-label" v-if="!collapsed">For IPD</span>
+            <span class="menu-section-label-collapsed" v-else title="For IPD">IPD</span>
+            <div class="menu-section-line"></div>
+          </div>
+          
+          <a-menu-item key="/upload/contact">
+            <desktop-outlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">UPLOAD CONTACT</span>
+          </a-menu-item>
+
+          <a-sub-menu key="sub3">
+            <template #title>
+              <span>
+                <AuditOutlined style="font-size: 18px"/>
+                <span style="font-size: 12px; font-weight: 500; color: white">UPLOAD CONTACT</span>
+              </span>
+            </template>
+            <a-menu-item key="/transfer/upload/pending">
+              <UndoOutlined spin style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.pending') }}</span>
+            </a-menu-item>
+            <a-menu-item key="/transfer/upload/contact-authorized">
+              <CheckCircleOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">AUTHORIZED</span>
+            </a-menu-item>
+            <a-menu-item key="/transfer/upload/rejected">
+              <CloseCircleOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.rejected') }}</span>
+            </a-menu-item>
+            <a-menu-item key="/transfer/upload/deleted">
+              <DeleteOutlined style="font-size: 18px"/>
+              <span style="font-size: 12px; font-weight: 500; color: white">{{ $t('app.menu.deleted') }}</span>
+            </a-menu-item>
+          </a-sub-menu>
+
+          <!-- ===== SECTION: Report for IPD ===== -->
+          <div class="menu-section-divider">
+            <span class="menu-section-label" v-if="!collapsed">Report for IPD</span>
+            <span class="menu-section-label-collapsed" v-else title="Report for IPD">RPT</span>
+            <div class="menu-section-line"></div>
+          </div>
+
+          <a-menu-item key="/transfer/report">
+            <FileTextOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">
+              REPORT [ OS42 ]
+            </span>
+          </a-menu-item>
+
+          <a-menu-item key="/transfer/report-upload">
+            <FileTextOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">
+              REPORT [ OS30 ]
+            </span>
+          </a-menu-item>
+        </template>
+        
+        <!-- ===== SECTION: Log checking for IT ===== -->
+        <template v-if="showITSection">
+          <div class="menu-section-divider">
+            <span class="menu-section-label" v-if="!collapsed">Log checking for IT</span>
+            <span class="menu-section-label-collapsed" v-else title="Log checking for IT">LOG</span>
+            <div class="menu-section-line"></div>
+          </div>
+
+          <a-menu-item key="/transfer-logs">
+            <FieldTimeOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">
+              TRANSFER LOGS IT
+            </span>
+          </a-menu-item>
+          <a-menu-item key="/transfer/upload/logs">
+            <FieldTimeOutlined style="font-size: 18px" />
+            <span style="font-size: 12px; font-weight: 500; color: white">
+              UPLOAD LOGS IT
+            </span>
+          </a-menu-item>
+        </template>
+
       </a-menu>
     </a-layout-sider>
     
     <a-layout style="height: 100vh; overflow: hidden">
-      <!-- Header Section Hide when show this page login -->
       <a-layout-header 
         v-if="authStore.isAuthenticated" 
         class="main-header"
@@ -249,22 +292,16 @@
               <template #overlay>
                 <a-menu class="user-menu">
                   <a-menu-item key="profile" @click="handleProfile">
-                    <template #icon>
-                      <UserOutlined />
-                    </template>
+                    <template #icon><UserOutlined /></template>
                     <span>{{ $t('app.menu.profile') }}</span>
                   </a-menu-item>
                   <a-menu-item key="settings" @click="handleSettings">
-                    <template #icon>
-                      <SettingOutlined />
-                    </template>
+                    <template #icon><SettingOutlined /></template>
                     <span>{{ $t('app.menu.settings') }}</span>
                   </a-menu-item>
                   <a-menu-divider />
                   <a-menu-item key="logout" @click="handleLogout" class="logout-item">
-                    <template #icon>
-                      <LogoutOutlined />
-                    </template>
+                    <template #icon><LogoutOutlined /></template>
                     <span>{{ $t('app.menu.logout') }}</span>
                   </a-menu-item>
                 </a-menu>
@@ -297,7 +334,6 @@
         </div>
       </a-layout-content>
       
-      <!-- Footer  login -->
       <a-layout-footer 
         v-if="authStore.isAuthenticated" 
         class="footer" 
@@ -307,14 +343,7 @@
       </a-layout-footer>
     </a-layout>
   </a-layout>
-  <!-- <ProfileModal
-    v-if="authStore.isAuthenticated"
-    v-model:visible="showProfileModal"
-    :user="authStore.userInfo"
-    :title="$t('app.user.profile')"
-    @edit="handleEditProfile"
-    @changePassword="handleChangePassword"
-  /> -->
+
   <ProfileModal
     v-if="authStore.isAuthenticated"
     v-model:visible="showProfileModal"
@@ -341,6 +370,8 @@ import {
   CheckCircleOutlined,
   UnorderedListOutlined,
   FileOutlined,
+  FileTextOutlined,
+  FieldTimeOutlined,
   UndoOutlined,
   CloseCircleOutlined,
   AuditOutlined,
@@ -355,8 +386,6 @@ const authStore = useAuthStore();
 
 const collapsed = ref(false);
 const selectedKeys = ref([route.path]);
-
-
 const showProfileModal = ref(false);
 
 const handleProfile = () => {
@@ -376,45 +405,102 @@ const currentLang = computed({
   }
 });
 
-const specialDepCode = import.meta.env.VITE_SPECIAL_DEP_CODE;
+// ============================================================
+// Department & Role Constants
+// ============================================================
+const IPD_DEP_CODE = 'LVB010011'; // IPD department
+const IT_DEP_CODE  = 'LVB010016'; // IT department (Super user)
 
-// 🔥 ใช้ computed properties จาก auth store โดยตรง
+// ============================================================
+// User Info
+// ============================================================
 const currentUser = computed(() => authStore.userInfo);
-const userInitial = computed(() => {
-  return currentUser.value?.EMPNAME ? currentUser.value.EMPNAME.charAt(0).toUpperCase() : 'U';
-});
-
-const userName = computed(() => authStore.userName);
-const userRole = computed(() => authStore.userRole);
+const userInitial = computed(() =>
+  currentUser.value?.EMPNAME ? currentUser.value.EMPNAME.charAt(0).toUpperCase() : 'U'
+);
+const userRole    = computed(() => authStore.userRole);
 const userDepCode = computed(() => currentUser.value?.DEP_CODE || '');
-const userBranch = computed(() => authStore.userBranch);
+const userBranch  = computed(() => authStore.userBranch);
 
+// ============================================================
+// Department / Role Flags
+// ============================================================
+/** IT (Super user) — เห็นทุก section และทุก menu */
+const isSuperUser = computed(() => userDepCode.value === IT_DEP_CODE);
+
+/** IPD department (LVB010011) */
+const isIPDUser   = computed(() => userDepCode.value === IPD_DEP_CODE);
+
+/** เช็คว่าเป็น checker หรือไม่ */
+const isChecker   = computed(() => userRole.value.toLowerCase() === 'checker');
+
+// ============================================================
+// Section Visibility
+// ============================================================
+/**
+ * RBD Section — New Transfer, My Transfer, Transactions
+ *   Super user ✅ | แผนกอื่นที่ไม่ใช่ IPD ✅ | IPD ❌
+ */
+const showRBDSection = computed(() => {
+  if (isSuperUser.value) return true;
+  return !isIPDUser.value;
+});
+
+/**
+ * IPD Section — Upload Contact, Reports
+ *   Super user ✅ | IPD ✅ | อื่นๆ ❌
+ */
+const showIPDSection = computed(() => {
+  if (isSuperUser.value) return true;
+  return isIPDUser.value;
+});
+
+/**
+ * IT Section — Log checking
+ *   Super user (IT) ✅ | อื่นๆ ❌
+ */
+const showITSection = computed(() => isSuperUser.value);
+
+// ============================================================
+// Authorize Sub-menu Visibility
+// ============================================================
+/**
+ * Parent "Authorize" sub-menu
+ * อยู่นอก showRBDSection เพื่อให้ IPD checker เห็น Level 2 ได้
+ *
+ *   Super user ✅ | checker ทุกแผนก ✅ | teller/admin ❌
+ */
 const showAuthorizeMenu = computed(() => {
-  return userRole.value.toLowerCase() === 'checker';
+  if (isSuperUser.value) return true;
+  return isChecker.value;
 });
 
+/**
+ * Authorization Level 1
+ *   Super user ✅ | checker ที่ไม่ใช่ IPD ✅ | checker IPD ❌ | teller/admin ❌
+ */
 const showApproveL1Menu = computed(() => {
-  // return userRole.value.toLowerCase() === 'checker' &&  userDepCode.value !== specialDepCode;
-  return userRole.value.toLowerCase() === 'checker';
+  if (isSuperUser.value) return true;
+  return isChecker.value && !isIPDUser.value;
 });
 
+/**
+ * Authorization Level 2
+ *   Super user ✅ | checker IPD (LVB010011) ✅ | checker แผนกอื่น ❌ | teller/admin ❌
+ */
 const showApproveL2Menu = computed(() => {
-  // return userRole.value.toLowerCase() === 'checker' && userDepCode.value === specialDepCode;
-  return userRole.value.toLowerCase() === 'checker';
-         
+  if (isSuperUser.value) return true;
+  return isChecker.value && isIPDUser.value;
 });
 
-// ใช้ computed properties สำหรับภาษา
+// ============================================================
+// Language
+// ============================================================
 const currentLanguage = computed(() => {
-  const langCode = currentLang.value;
-  
-  const availableCodes = ['en', 'vn'];
-  
-  if (!availableCodes.includes(langCode)) {
-    console.warn(`Language code '${langCode}' is not available, falling back to 'en'`);
+  const availableCodes = ['en'];
+  if (!availableCodes.includes(currentLang.value)) {
     currentLang.value = 'en';
   }
-  
   return {
     code: currentLang.value,
     name: t(`app.language.${currentLang.value}.name`),
@@ -423,44 +509,27 @@ const currentLanguage = computed(() => {
 });
 
 const availableLanguages = computed(() => [
-  {
-    code: 'en',
-    name: t('app.language.en.name'),
-    flag: t('app.language.en.flag')
-  },
-  {
-    code: 'vn',
-    name: t('app.language.vn.name'),
-    flag: t('app.language.vn.flag')
-  }
+  { code: 'en', name: t('app.language.en.name'), flag: t('app.language.en.flag') },
+  // { code: 'vn', name: t('app.language.vn.name'), flag: t('app.language.vn.flag') }
 ]);
 
-// ใช้ computed properties สำหรับข้อความต่างๆ
+// ============================================================
+// Display Texts
+// ============================================================
 const userRoleText = computed(() => {
   const role = userRole.value.toLowerCase();
-  
-  // ตรวจสอบว่ามีการแปลสำหรับ role นี้หรือไม่
   const validRoles = ['teller', 'checker', 'admin', 'supervisor'];
-  
-  if (validRoles.includes(role)) {
-    return t(`app.roles.${role}`, role.toUpperCase());
-  } else {
-    return role.toUpperCase();
-  }
+  return validRoles.includes(role)
+    ? t(`app.roles.${role}`, role.toUpperCase())
+    : role.toUpperCase();
 });
 
 const branchText = computed(() => {
   const branch = userBranch.value;
-  
   if (!branch) return '';
-  
-  if (currentLang.value === 'vn') {
-    return branch.replace('BRANCH', 'CHI NHÁNH');
-  }
-  return branch;
+  return currentLang.value === 'vn' ? branch.replace('BRANCH', 'CHI NHÁNH') : branch;
 });
 
-// Page title based on route
 const currentPageTitle = computed(() => {
   const routeTitles = {
     '/': t('app.menu.newTransfer'),
@@ -473,108 +542,133 @@ const currentPageTitle = computed(() => {
     '/authorization/level2': t('app.menu.authorization_level2'),
     '/authorized/level2': t('app.menu.authorized_level2'),
     '/transaction/history': t('app.menu.transactions'),
-    '/reports': t('app.menu.reports')
+    '/reports': t('app.menu.reports'),
+    '/upload/contact': 'UPLOAD CONTACT',
+    '/transfer/upload/pending': t('app.menu.pending'),
+    '/transfer/upload/contact-authorized': 'AUTHORIZED',
+    '/transfer/upload/rejected': t('app.menu.rejected'),
+    '/transfer/upload/deleted': t('app.menu.deleted'),
+    '/transfer/report': 'REPORT [ OS42 ]',
+    '/transfer/report-upload': 'REPORT [ OS30 ]',
+    '/transfer-logs': 'TRANSFER LOGS IT',
+    '/transfer/upload/logs': 'UPLOAD LOGS IT'
   };
-  
   return routeTitles[route.path] || t('app.header.title');
 });
 
-// ตรวจสอบ authentication เมื่อ component mounted
+// ============================================================
+// Lifecycle & Watchers
+// ============================================================
 onMounted(() => {
   authStore.initializeAuth();
-  
-  // ตั้งค่า selectedKeys เริ่มต้น
   selectedKeys.value = [route.path];
-  
-  // อ่านค่าภาษาจาก localStorage
+
   const savedLang = localStorage.getItem('language');
-  
-  // ตรวจสอบว่าภาษาที่บันทึกไว้ถูกต้องหรือไม่
   const validLanguages = ['en', 'vn'];
-  
-  if (savedLang && validLanguages.includes(savedLang)) {
-    currentLang.value = savedLang;
-  } else {
-    // ถ้าไม่พบหรือไม่ถูกต้อง ให้ตั้งค่าเป็นภาษาอังกฤษ
-    currentLang.value = 'en';
-    localStorage.setItem('language', 'en');
-  }
-  
-  console.log('App mounted - Language:', currentLang.value);
-  
-  // เพิ่มการตรวจสอบเมื่อ mounted
+  currentLang.value = (savedLang && validLanguages.includes(savedLang)) ? savedLang : 'en';
+  if (!savedLang) localStorage.setItem('language', 'en');
+
+  // Debug log
+  console.log('=== App mounted ===');
+  console.log('DEP_CODE      :', userDepCode.value);
+  console.log('Role          :', userRole.value);
+  console.log('isSuperUser   :', isSuperUser.value);
+  console.log('isIPDUser     :', isIPDUser.value);
+  console.log('isChecker     :', isChecker.value);
+  console.log('showRBD       :', showRBDSection.value);
+  console.log('showIPD       :', showIPDSection.value);
+  console.log('showAuthMenu  :', showAuthorizeMenu.value);
+  console.log('showL1        :', showApproveL1Menu.value);
+  console.log('showL2        :', showApproveL2Menu.value);
+
   if (authStore.isAuthenticated && route.path === '/login') {
-    nextTick(() => {
-      router.push('/');
-    });
+    nextTick(() => router.push('/'));
   }
 });
 
-// Watch route changes
 watch(() => route.path, (newPath) => {
   selectedKeys.value = [newPath];
-  
-  // ถ้าไม่ใช่ authenticated และไม่ได้อยู่ที่หน้า login ให้ redirect ไป login
   if (!authStore.isAuthenticated && newPath !== '/login') {
-    nextTick(() => {
-      router.push('/login');
-    });
+    nextTick(() => router.push('/login'));
   }
 });
 
-// 🔥 สำคัญ: Watch สำหรับการเปลี่ยนแปลงใน user data
 watch(() => authStore.user, (newUser) => {
-  console.log('User data changed in App.vue:', newUser);
+  console.log('User changed — DEP_CODE:', newUser?.DEP_CODE);
 }, { deep: true });
 
-const handleMenuClick = ({ key }) => {
-  router.push(key);
-};
+// ============================================================
+// Handlers
+// ============================================================
+const handleMenuClick    = ({ key }) => router.push(key);
 
 const handleLanguageChange = ({ key }) => {
-  // ตรวจสอบว่าภาษาที่จะเปลี่ยนมีอยู่จริงหรือไม่
-  const validLanguages = ['en', 'vn'];
-  
+  const validLanguages = ['en'];
   if (!validLanguages.includes(key)) {
-    console.error(`Invalid language code: ${key}`);
     message.error('Invalid language selection');
     return;
   }
-  
   currentLang.value = key;
   const languageName = availableLanguages.value.find(l => l.code === key)?.name || key;
   message.success(t('app.messages.languageChanged', { language: languageName }));
 };
 
-const handleSettings = () => {
+const handleSettings = () =>
   message.info(t('app.messages.comingSoon', { feature: t('app.user.settings') }));
-};
 
 const handleLogout = () => {
   authStore.logout();
   message.success(t('app.messages.logoutSuccess'));
-  
-  // ใช้ setTimeout เพื่อให้แน่ใจว่า store อัปเดตแล้ว
-  setTimeout(() => {
-    router.push('/login');
-  }, 100);
+  setTimeout(() => router.push('/login'), 100);
 };
 
-// ฟังก์ชันสำหรับการอัพเดท authentication state จาก component อื่น
-const updateAuthState = () => {
-  authStore.initializeAuth();
-};
+const updateAuthState = () => authStore.initializeAuth();
 
-// Expose function to child components
-defineExpose({
-  updateAuthState
-});
+defineExpose({ updateAuthState });
 </script>
 
 <style scoped>
-/* CSS เดิมทั้งหมด */
+/* ========== SIDEBAR SECTION DIVIDER ========== */
+.menu-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 6px 16px;
+  margin-top: 4px;
+}
 
-/* เพิ่ม CSS สำหรับหน้า Login */
+.menu-section-label {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.menu-section-label-collapsed {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+  line-height: 1;
+  cursor: default;
+}
+
+.menu-section-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 1px;
+  min-width: 8px;
+}
+
+/* ========== LOGIN PAGE ========== */
 .login-content {
   background: linear-gradient(135deg, #0A146E 0%, #1a2ba5 100%) !important;
   display: flex;
@@ -606,7 +700,7 @@ defineExpose({
   max-width: 100% !important;
 }
 
-/* CSS เดิมอื่นๆ */
+/* ========== LOGO ========== */
 .logo-container {
   display: flex;
   align-items: center;
@@ -632,7 +726,7 @@ defineExpose({
   overflow: hidden;
 }
 
-/* ========== ENHANCED HEADER STYLES ========== */
+/* ========== HEADER ========== */
 .main-header {
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
   padding: 0 24px !important;
@@ -645,7 +739,6 @@ defineExpose({
   flex-shrink: 0;
 }
 
-/* Header Left Section */
 .header-left {
   display: flex;
   align-items: center;
@@ -695,23 +788,20 @@ defineExpose({
   line-height: 1.2;
 }
 
-/* Header Right Section */
 .header-right {
   display: flex;
   align-items: center;
   gap: 20px;
 }
 
-/* Language Switcher */
-.language-switcher {
-  position: relative;
-}
+/* ========== LANGUAGE SWITCHER ========== */
+.language-switcher { position: relative; }
 
 .language-trigger {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0px 16px; 
+  padding: 0px 16px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
@@ -726,9 +816,7 @@ defineExpose({
   transform: translateY(-1px);
 }
 
-.language-flag {
-  font-size: 18px;
-}
+.language-flag { font-size: 18px; }
 
 .language-name {
   font-size: 14px;
@@ -743,9 +831,7 @@ defineExpose({
   transition: transform 0.3s ease;
 }
 
-.language-trigger:hover .dropdown-arrow {
-  transform: rotate(180deg);
-}
+.language-trigger:hover .dropdown-arrow { transform: rotate(180deg); }
 
 :deep(.language-menu) {
   border-radius: 12px !important;
@@ -765,9 +851,7 @@ defineExpose({
   background: linear-gradient(135deg, #0A146E 0%, #1890ff 100%) !important;
 }
 
-:deep(.language-menu .menu-item-active .language-option) {
-  color: white !important;
-}
+:deep(.language-menu .menu-item-active .language-option) { color: white !important; }
 
 .language-option {
   display: flex;
@@ -777,18 +861,11 @@ defineExpose({
   font-weight: 500;
 }
 
-.language-option .flag {
-  font-size: 16px;
-}
+.language-option .flag { font-size: 16px; }
+.language-option .name { color: inherit; }
 
-.language-option .name {
-  color: inherit;
-}
-
-/* User Profile Section */
-.user-profile-section {
-  position: relative;
-}
+/* ========== USER PROFILE SECTION ========== */
+.user-profile-section { position: relative; }
 
 .user-profile-trigger {
   display: flex;
@@ -809,9 +886,7 @@ defineExpose({
   transform: translateY(-1px);
 }
 
-.user-avatar-container {
-  position: relative;
-}
+.user-avatar-container { position: relative; }
 
 .user-avatar {
   border: 2px solid white;
@@ -871,16 +946,13 @@ defineExpose({
   color: #0A146E !important;
 }
 
-:deep(.user-menu .logout-item) {
-  color: #ef4444 !important;
-}
-
+:deep(.user-menu .logout-item) { color: #ef4444 !important; }
 :deep(.user-menu .logout-item:hover) {
   background: #fef2f2 !important;
   color: #dc2626 !important;
 }
 
-/* ========== SMART SCROLL SOLUTION ========== */
+/* ========== CONTENT AREA ========== */
 .main-content-area {
   flex: 1;
   overflow-y: auto;
@@ -896,42 +968,18 @@ defineExpose({
   height: auto;
 }
 
-/* Custom Scrollbar for Content Area */
-.main-content-area::-webkit-scrollbar {
-  width: 10px;
-}
+.main-content-area::-webkit-scrollbar { width: 10px; }
+.main-content-area::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+.main-content-area::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+.main-content-area::-webkit-scrollbar-thumb:hover { background: #555; }
 
-.main-content-area::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 10px;
-}
-
-.main-content-area::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 10px;
-  transition: background 0.3s ease;
-}
-
-.main-content-area::-webkit-scrollbar-thumb:hover {
-  background: #555;
-}
-
-/* Page transition */
+/* ========== PAGE TRANSITION ========== */
 .fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
+.fade-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
+.fade-enter-from { opacity: 0; transform: translateY(10px); }
+.fade-leave-to  { opacity: 0; transform: translateY(-10px); }
 
-.fade-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
+/* ========== FOOTER ========== */
 .footer {
   background: linear-gradient(135deg, #002140 0%, #002140 100%);
   color: white;
@@ -940,7 +988,7 @@ defineExpose({
   flex-shrink: 0;
 }
 
-/* Menu styles */
+/* ========== MENU STYLES ========== */
 :deep(.ant-menu-dark .ant-menu-item-selected) {
   background-color: #1890ff !important;
   color: #fff !important;
@@ -960,66 +1008,24 @@ defineExpose({
   background-color: rgba(24, 144, 255, 0.8) !important;
 }
 
-/* Responsive Design */
+/* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
-  .main-header {
-    padding: 0 16px !important;
-    height: 50px !important;
-  }
-  
-  .page-title-container {
-    gap: 12px;
-  }
-  
-  .title-icon {
-    width: 40px;
-    height: 40px;
-  }
-  
-  .title-icon :deep(svg) {
-    font-size: 18px;
-  }
-  
-  .page-title {
-    font-size: 18px !important;
-  }
-  
-  .page-subtitle {
-    font-size: 12px !important;
-  }
-  
-  .header-right {
-    gap: 12px;
-  }
-  
-  .language-trigger {
-    padding: 8px 12px;
-  }
-  
-  .language-name {
-    display: none;
-  }
-  
-  .user-profile-trigger {
-    padding: 6px 12px;
-  }
-  
-  .user-info {
-    display: none;
-  }
-  
-  .content-wrapper {
-    padding: 16px;
-  }
+  .main-header { padding: 0 16px !important; height: 50px !important; }
+  .page-title-container { gap: 12px; }
+  .title-icon { width: 40px; height: 40px; }
+  .title-icon :deep(svg) { font-size: 18px; }
+  .page-title { font-size: 18px !important; }
+  .page-subtitle { font-size: 12px !important; }
+  .header-right { gap: 12px; }
+  .language-trigger { padding: 8px 12px; }
+  .language-name { display: none; }
+  .user-profile-trigger { padding: 6px 12px; }
+  .user-info { display: none; }
+  .content-wrapper { padding: 16px; }
 }
 
 @media (max-width: 480px) {
-  .page-subtitle {
-    display: none;
-  }
-  
-  .language-switcher {
-    display: none;
-  }
+  .page-subtitle { display: none; }
+  .language-switcher { display: none; }
 }
 </style>

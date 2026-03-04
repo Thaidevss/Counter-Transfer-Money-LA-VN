@@ -120,7 +120,8 @@ export const useBatchStore = defineStore('batch', () => {
     }
   }
 
-  const fetchBatchesByStatus = async (status) => {
+  // ใน store (uploadContact.js)
+const fetchBatchesByStatus = async (status) => {
   try {
     loading.value = true;
     error.value = null;
@@ -128,12 +129,11 @@ export const useBatchStore = defineStore('batch', () => {
     const response = await batchService.getBatchesByStatus(status);
     const batchesData = response.data?.batches || response.batches || [];
 
-    // แทนที่จะ replace -> merge
+    // ✅ แก้ไข: แทนที่ข้อมูลเก่าทั้งหมดด้วยข้อมูลใหม่
     if (Array.isArray(batchesData)) {
-      // เอา batch ใหม่มา merge กับ batch เก่า
-      const batchMap = new Map(batches.value.map(b => [b.batchId, b]));
-      batchesData.forEach(b => batchMap.set(b.batchId, b));
-      batches.value = Array.from(batchMap.values());
+      batches.value = batchesData; // 👈 replace แทนที่จะ merge
+    } else {
+      batches.value = [];
     }
 
     // อัพเดท statistics
@@ -142,7 +142,11 @@ export const useBatchStore = defineStore('batch', () => {
       acc[s] = (acc[s] || 0) + 1;
       return acc;
     }, {});
-    batchStatistics.value = { ...batchStatistics.value, total: batches.value.length, ...statusCounts };
+    
+    batchStatistics.value = { 
+      total: batches.value.length, 
+      ...statusCounts 
+    };
 
     return batches.value;
   } catch (err) {
@@ -151,6 +155,169 @@ export const useBatchStore = defineStore('batch', () => {
     throw err;
   } finally {
     loading.value = false;
+  }
+}
+
+const rejectBatch = async (batchId, rejectBy, rejectReason, options = {}) => {
+  try {
+    loading.value = true
+    error.value = null
+
+    // If rejectBy not provided, get from current user
+    if (!rejectBy) {
+      const currentUser = getCurrentUser()
+      rejectBy = currentUser.userId || currentUser.userName || 'system'
+    }
+
+    console.log('🚀 Rejecting batch:', { batchId, rejectBy, rejectReason })
+
+    const response = await batchService.rejectedBatch(batchId, rejectBy, rejectReason)
+    
+    console.log('✅ Batch rejected successfully:', response)
+
+    // Update local state
+    const index = batches.value.findIndex(b => b.batchId === batchId)
+    if (index !== -1) {
+      batches.value[index] = {
+        ...batches.value[index],
+        status: 'rejected',
+        rejectedBy: rejectBy,
+        rejectedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }
+    }
+
+    // Update selected batch if it's the one being rejected
+    if (selectedBatch.value?.batchId === batchId) {
+      selectedBatch.value = batches.value[index]
+    }
+
+    // Update statistics
+    batchStatistics.value.rejected = (batchStatistics.value.rejected || 0) + 1
+    if (batches.value[index]?.status === 'pending') {
+      batchStatistics.value.pending = Math.max(0, (batchStatistics.value.pending || 0) - 1)
+    }
+
+    // Show success message
+    message.success(`Batch ${batchId} rejected successfully`)
+
+    // Call user-provided success callback if exists
+    if (options.onSuccess) {
+      options.onSuccess(response)
+    }
+
+    return response
+  } catch (err) {
+    error.value = err.message || `Failed to reject batch ${batchId}`
+    console.error('❌ Error rejecting batch:', err)
+
+    // Extract API response from error
+    let apiResponse = null
+    if (err.apiResponse) {
+      apiResponse = err.apiResponse
+    } else if (err.response?.data) {
+      apiResponse = err.response.data
+    }
+
+    // Show error message
+    const errorMessage = apiResponse?.message || err.message || 'Failed to reject batch'
+    message.error(errorMessage)
+
+    // Throw enriched error
+    const enrichedError = new Error(err.message)
+    enrichedError.apiResponse = apiResponse
+    enrichedError.statusCode = err.statusCode
+
+    // Call user-provided error callback if exists
+    if (options.onError) {
+      options.onError(enrichedError)
+    }
+
+    throw enrichedError
+  } finally {
+    loading.value = false
+  }
+}
+
+const deleteBatch = async (batchId, deletedBy, options = {}) => {
+  try {
+    loading.value = true
+    error.value = null
+
+    // If deletedBy not provided, get from current user
+    if (!deletedBy) {
+      const currentUser = getCurrentUser()
+      deletedBy = currentUser.userId || currentUser.userName || 'system'
+    }
+
+    console.log('🚀 Deleting batch:', { batchId, deletedBy })
+
+    const response = await batchService.deletedBatch(batchId, deletedBy)
+    
+    console.log('✅ Batch deleted successfully:', response)
+
+    // Store the deleted batch info before removing
+    const deletedBatch = batches.value.find(b => b.batchId === batchId)
+    
+    // Remove from batches list
+    batches.value = batches.value.filter(b => b.batchId !== batchId)
+
+    // Clear selected batch if it's the one being deleted
+    if (selectedBatch.value?.batchId === batchId) {
+      selectedBatch.value = null
+    }
+
+    // Update statistics
+    if (deletedBatch) {
+      // Decrease count of previous status
+      const previousStatus = deletedBatch.status
+      if (previousStatus && batchStatistics.value[previousStatus] !== undefined) {
+        batchStatistics.value[previousStatus] = Math.max(0, batchStatistics.value[previousStatus] - 1)
+      }
+      
+      // Increase deleted count
+      batchStatistics.value.deleted = (batchStatistics.value.deleted || 0) + 1
+      batchStatistics.value.total = Math.max(0, (batchStatistics.value.total || 0) - 1)
+    }
+
+    // Show success message
+    message.success(`Batch ${batchId} deleted successfully`)
+
+    // Call user-provided success callback if exists
+    if (options.onSuccess) {
+      options.onSuccess(response, deletedBatch)
+    }
+
+    return response
+  } catch (err) {
+    error.value = err.message || `Failed to delete batch ${batchId}`
+    console.error('❌ Error deleting batch:', err)
+
+    // Extract API response from error
+    let apiResponse = null
+    if (err.apiResponse) {
+      apiResponse = err.apiResponse
+    } else if (err.response?.data) {
+      apiResponse = err.response.data
+    }
+
+    // Show error message
+    const errorMessage = apiResponse?.message || err.message || 'Failed to delete batch'
+    message.error(errorMessage)
+
+    // Throw enriched error
+    const enrichedError = new Error(err.message)
+    enrichedError.apiResponse = apiResponse
+    enrichedError.statusCode = err.statusCode
+
+    // Call user-provided error callback if exists
+    if (options.onError) {
+      options.onError(enrichedError)
+    }
+
+    throw enrichedError
+  } finally {
+    loading.value = false
   }
 }
 
@@ -458,164 +625,331 @@ export const useBatchStore = defineStore('batch', () => {
   }
 
   const authorizeBatch = async (batchId, authData = {}, options = {}) => {
-    try {
-      loading.value = true;
-      error.value = null;
+  try {
+    loading.value = true;
+    error.value = null;
 
-      // Get current user info
-      const currentUser = getCurrentUser();
-      
-      // Prepare authorization data
-      const authorizationData = {
-        ...authData,
-        userId: authData.userId || currentUser.userId,
-        userName: authData.userName || currentUser.userName,
-        authorizedAt: new Date().toISOString()
-      };
+    // Get current user info
+    const currentUser = getCurrentUser();
+    
+    // Prepare authorization data
+    const authorizationData = {
+      ...authData,
+      userId: authData.userId || currentUser.userId,
+      userName: authData.userName || currentUser.userName,
+      authorizedAt: new Date().toISOString()
+    };
 
-      console.log('🚀 Starting batch authorization:', batchId);
-      
-      // Step 1: Start batch authorization
-      const authResponse = await batchService.authorizeBatch(batchId, authorizationData);
-      
-      console.log('✅ Batch authorization started:', authResponse);
-      
-      // Update batch status to processing
-      const batchIndex = batches.value.findIndex(b => b.batchId === batchId);
-      if (batchIndex !== -1) {
-        batches.value[batchIndex] = {
-          ...batches.value[batchIndex],
-          status: authResponse.status || 'processing',
-          authorizedBy: authorizationData.userName,
-          authorizedAt: authorizationData.authorizedAt,
-          updatedAt: new Date().toISOString()
-        };
-      }
-      
-      // Step 2: Poll for progress with callbacks
-      const pollOptions = {
-        interval: options.interval || 2000,
-        maxAttempts: options.maxAttempts || 150,
-        
-        // Progress callback
-        onProgress: (progress, attempts) => {
-          console.log(`📊 Progress update (${attempts}):`, progress);
-          
-          // Update batch with progress info
-          if (batchIndex !== -1) {
-            batches.value[batchIndex] = {
-              ...batches.value[batchIndex],
-              progress: progress.progress,
-              processed: progress.processed,
-              total: progress.total,
-              successCount: progress.successCount,
-              failedCount: progress.failedCount,
-              errorCount: progress.errorCount,
-              status: progress.status,
-              updatedAt: new Date().toISOString()
-            };
-          }
-          
-          // Call user-provided progress callback
-          if (options.onProgress) {
-            options.onProgress(progress, attempts);
-          }
-        },
-        
-        // Complete callback
-        onComplete: (batchDetails, progress) => {
-          console.log('✅ Batch processing completed:', batchDetails);
-          
-          // Update batch with final details
-          if (batchIndex !== -1) {
-            const finalBatch = batchDetails.data || batchDetails;
-            batches.value[batchIndex] = {
-              ...batches.value[batchIndex],
-              ...finalBatch,
-              status: finalBatch.status,
-              processedCount: finalBatch.processedCount,
-              failedCount: finalBatch.failedCount,
-              processingResults: finalBatch.processingResults,
-              transfers: finalBatch.transfers,
-              errorMessage: finalBatch.errorMessage,
-              processedAt: finalBatch.processedAt,
-              updatedAt: new Date().toISOString()
-            };
-          }
-          
-          // Update selected batch if it's the one being authorized
-          if (selectedBatch.value?.batchId === batchId) {
-            selectedBatch.value = batches.value[batchIndex];
-          }
-          
-          // Call user-provided complete callback
-          if (options.onComplete) {
-            options.onComplete(batchDetails, progress);
-          }
-        },
-        
-        // Error callback
-        onError: (err) => {
-          console.error('❌ Batch processing error:', err);
-          
-          // Update batch status to error
-          if (batchIndex !== -1) {
-            batches.value[batchIndex] = {
-              ...batches.value[batchIndex],
-              status: 'error',
-              errorMessage: err.message,
-              updatedAt: new Date().toISOString()
-            };
-          }
-          
-          // Call user-provided error callback
-          if (options.onError) {
-            options.onError(err);
-          }
-        }
+    console.log('🚀 Starting batch authorization:', batchId);
+    
+    // Step 1: Start batch authorization
+    const authResponse = await batchService.authorizeBatch(batchId, authorizationData);
+    
+    console.log('✅ Batch authorization started:', authResponse);
+    
+    // Update batch status to processing
+    const batchIndex = batches.value.findIndex(b => b.batchId === batchId);
+    if (batchIndex !== -1) {
+      batches.value[batchIndex] = {
+        ...batches.value[batchIndex],
+        status: authResponse.status || 'processing',
+        authorizedBy: authorizationData.userName,
+        authorizedAt: authorizationData.authorizedAt,
+        updatedAt: new Date().toISOString()
       };
-      
-      // Start polling
-      const result = await batchService.pollBatchProgress(batchId, pollOptions);
-      
-      // Show success message based on final status
-      const finalBatch = result.batchDetails.data || result.batchDetails;
-      // ✅ แก้ไขการตรวจสอบ status
-      if (finalBatch.status === 'completed') {
-        message.success(`Batch ${batchId} processed successfully`);
-      } else if (finalBatch.status === 'partially_completed') {
-        // ✨ เพิ่มการจัดการ partially_completed
-        message.warning(
-          `Batch ${batchId} completed with ${result.progress.successCount} success, ${result.progress.failedCount} failed`
-        );
-      } else if (finalBatch.status === 'failed') {
-        message.error(`Batch ${batchId} processing failed`);
-      }
-      
-      return result;
-      
-    } catch (err) {
-      error.value = err.message || `Failed to authorize batch ${batchId}`;
-      console.error(`Error authorizing batch ${batchId}:`, err);
-      
-      // Extract API response from error
-      let apiResponse = null;
-      if (err.apiResponse) {
-        apiResponse = err.apiResponse;
-      } else if (err.response?.data) {
-        apiResponse = err.response.data;
-      }
-      
-      // Throw enriched error
-      const enrichedError = new Error(err.message);
-      enrichedError.apiResponse = apiResponse;
-      enrichedError.statusCode = err.statusCode;
-      
-      throw enrichedError;
-    } finally {
-      loading.value = false;
     }
-  };
+    
+    // ✨ Step 2: Poll for progress with PROGRESSIVE INTERVAL
+    const pollOptions = {
+      // 👇 แก้ตรงนี้ - เปลี่ยนจาก static interval เป็น dynamic function
+      getInterval: (attempt) => {
+        if (attempt < 10) return 2000;    // 0-20s: ทุก 2 วินาที (เร็ว)
+        if (attempt < 30) return 3000;    // 20-90s: ทุก 3 วินาที (กลาง)
+        if (attempt < 60) return 5000;    // 90-300s: ทุก 5 วินาที (ช้า)
+        return 8000;                       // 300s+: ทุก 8 วินาที (ช้ามาก)
+      },
+      maxAttempts: options.maxAttempts || 120,  // 👈 ลดจาก 150 เป็น 120 (เพราะใช้ dynamic interval)
+      
+      // Progress callback
+      onProgress: (progress, attempts) => {
+        // 👇 เพิ่ม log เพื่อดู interval ที่ใช้
+        const nextInterval = pollOptions.getInterval ? pollOptions.getInterval(attempts) : 2000;
+        console.log(`📊 Progress update (${attempts}/${pollOptions.maxAttempts}) - Next poll: ${nextInterval}ms:`, progress);
+        
+        // Update batch with progress info
+        if (batchIndex !== -1) {
+          batches.value[batchIndex] = {
+            ...batches.value[batchIndex],
+            progress: progress.progress,
+            processed: progress.processed,
+            total: progress.total,
+            successCount: progress.successCount,
+            failedCount: progress.failedCount,
+            errorCount: progress.errorCount,
+            status: progress.status,
+            updatedAt: new Date().toISOString()
+          };
+        }
+        
+        // Call user-provided progress callback
+        if (options.onProgress) {
+          options.onProgress(progress, attempts);
+        }
+      },
+      
+      // Complete callback
+      onComplete: (batchDetails, progress) => {
+        console.log('✅ Batch processing completed:', batchDetails);
+        
+        // Update batch with final details
+        if (batchIndex !== -1) {
+          const finalBatch = batchDetails.data || batchDetails;
+          batches.value[batchIndex] = {
+            ...batches.value[batchIndex],
+            ...finalBatch,
+            status: finalBatch.status,
+            processedCount: finalBatch.processedCount,
+            failedCount: finalBatch.failedCount,
+            processingResults: finalBatch.processingResults,
+            transfers: finalBatch.transfers,
+            errorMessage: finalBatch.errorMessage,
+            processedAt: finalBatch.processedAt,
+            updatedAt: new Date().toISOString()
+          };
+        }
+        
+        // Update selected batch if it's the one being authorized
+        if (selectedBatch.value?.batchId === batchId) {
+          selectedBatch.value = batches.value[batchIndex];
+        }
+        
+        // Call user-provided complete callback
+        if (options.onComplete) {
+          options.onComplete(batchDetails, progress);
+        }
+      },
+      
+      // Error callback
+      onError: (err) => {
+        console.error('❌ Batch processing error:', err);
+        
+        // Update batch status to error
+        if (batchIndex !== -1) {
+          batches.value[batchIndex] = {
+            ...batches.value[batchIndex],
+            status: 'error',
+            errorMessage: err.message,
+            updatedAt: new Date().toISOString()
+          };
+        }
+        
+        // Call user-provided error callback
+        if (options.onError) {
+          options.onError(err);
+        }
+      }
+    };
+    
+    // Start polling
+    const result = await batchService.pollBatchProgress(batchId, pollOptions);
+    
+    // Show success message based on final status
+    const finalBatch = result.batchDetails.data || result.batchDetails;
+    
+    if (finalBatch.status === 'completed') {
+      message.success(`Batch ${batchId} processed successfully`);
+    } else if (finalBatch.status === 'partially_completed') {
+      message.warning(
+        `Batch ${batchId} completed with ${result.progress.successCount} success, ${result.progress.failedCount} failed`
+      );
+    } else if (finalBatch.status === 'failed') {
+      message.error(`Batch ${batchId} processing failed`);
+    }
+    
+    return result;
+    
+  } catch (err) {
+    error.value = err.message || `Failed to authorize batch ${batchId}`;
+    console.error(`Error authorizing batch ${batchId}:`, err);
+    
+    // Extract API response from error
+    let apiResponse = null;
+    if (err.apiResponse) {
+      apiResponse = err.apiResponse;
+    } else if (err.response?.data) {
+      apiResponse = err.response.data;
+    }
+    
+    // Throw enriched error
+    const enrichedError = new Error(err.message);
+    enrichedError.apiResponse = apiResponse;
+    enrichedError.statusCode = err.statusCode;
+    
+    throw enrichedError;
+  } finally {
+    loading.value = false;
+  }
+};
+
+  // const authorizeBatch = async (batchId, authData = {}, options = {}) => {
+  //   try {
+  //     loading.value = true;
+  //     error.value = null;
+
+  //     // Get current user info
+  //     const currentUser = getCurrentUser();
+      
+  //     // Prepare authorization data
+  //     const authorizationData = {
+  //       ...authData,
+  //       userId: authData.userId || currentUser.userId,
+  //       userName: authData.userName || currentUser.userName,
+  //       authorizedAt: new Date().toISOString()
+  //     };
+
+  //     console.log('🚀 Starting batch authorization:', batchId);
+      
+  //     // Step 1: Start batch authorization
+  //     const authResponse = await batchService.authorizeBatch(batchId, authorizationData);
+      
+  //     console.log('✅ Batch authorization started:', authResponse);
+      
+  //     // Update batch status to processing
+  //     const batchIndex = batches.value.findIndex(b => b.batchId === batchId);
+  //     if (batchIndex !== -1) {
+  //       batches.value[batchIndex] = {
+  //         ...batches.value[batchIndex],
+  //         status: authResponse.status || 'processing',
+  //         authorizedBy: authorizationData.userName,
+  //         authorizedAt: authorizationData.authorizedAt,
+  //         updatedAt: new Date().toISOString()
+  //       };
+  //     }
+      
+  //     // Step 2: Poll for progress with callbacks
+  //     const pollOptions = {
+  //       interval: options.interval || 2000,
+  //       maxAttempts: options.maxAttempts || 150,
+        
+  //       // Progress callback
+  //       onProgress: (progress, attempts) => {
+  //         console.log(`📊 Progress update (${attempts}):`, progress);
+          
+  //         // Update batch with progress info
+  //         if (batchIndex !== -1) {
+  //           batches.value[batchIndex] = {
+  //             ...batches.value[batchIndex],
+  //             progress: progress.progress,
+  //             processed: progress.processed,
+  //             total: progress.total,
+  //             successCount: progress.successCount,
+  //             failedCount: progress.failedCount,
+  //             errorCount: progress.errorCount,
+  //             status: progress.status,
+  //             updatedAt: new Date().toISOString()
+  //           };
+  //         }
+          
+  //         // Call user-provided progress callback
+  //         if (options.onProgress) {
+  //           options.onProgress(progress, attempts);
+  //         }
+  //       },
+        
+  //       // Complete callback
+  //       onComplete: (batchDetails, progress) => {
+  //         console.log('✅ Batch processing completed:', batchDetails);
+          
+  //         // Update batch with final details
+  //         if (batchIndex !== -1) {
+  //           const finalBatch = batchDetails.data || batchDetails;
+  //           batches.value[batchIndex] = {
+  //             ...batches.value[batchIndex],
+  //             ...finalBatch,
+  //             status: finalBatch.status,
+  //             processedCount: finalBatch.processedCount,
+  //             failedCount: finalBatch.failedCount,
+  //             processingResults: finalBatch.processingResults,
+  //             transfers: finalBatch.transfers,
+  //             errorMessage: finalBatch.errorMessage,
+  //             processedAt: finalBatch.processedAt,
+  //             updatedAt: new Date().toISOString()
+  //           };
+  //         }
+          
+  //         // Update selected batch if it's the one being authorized
+  //         if (selectedBatch.value?.batchId === batchId) {
+  //           selectedBatch.value = batches.value[batchIndex];
+  //         }
+          
+  //         // Call user-provided complete callback
+  //         if (options.onComplete) {
+  //           options.onComplete(batchDetails, progress);
+  //         }
+  //       },
+        
+  //       // Error callback
+  //       onError: (err) => {
+  //         console.error('❌ Batch processing error:', err);
+          
+  //         // Update batch status to error
+  //         if (batchIndex !== -1) {
+  //           batches.value[batchIndex] = {
+  //             ...batches.value[batchIndex],
+  //             status: 'error',
+  //             errorMessage: err.message,
+  //             updatedAt: new Date().toISOString()
+  //           };
+  //         }
+          
+  //         // Call user-provided error callback
+  //         if (options.onError) {
+  //           options.onError(err);
+  //         }
+  //       }
+  //     };
+      
+  //     // Start polling
+  //     const result = await batchService.pollBatchProgress(batchId, pollOptions);
+      
+  //     // Show success message based on final status
+  //     const finalBatch = result.batchDetails.data || result.batchDetails;
+  //     // ✅ แก้ไขการตรวจสอบ status
+  //     if (finalBatch.status === 'completed') {
+  //       message.success(`Batch ${batchId} processed successfully`);
+  //     } else if (finalBatch.status === 'partially_completed') {
+  //       // ✨ เพิ่มการจัดการ partially_completed
+  //       message.warning(
+  //         `Batch ${batchId} completed with ${result.progress.successCount} success, ${result.progress.failedCount} failed`
+  //       );
+  //     } else if (finalBatch.status === 'failed') {
+  //       message.error(`Batch ${batchId} processing failed`);
+  //     }
+      
+  //     return result;
+      
+  //   } catch (err) {
+  //     error.value = err.message || `Failed to authorize batch ${batchId}`;
+  //     console.error(`Error authorizing batch ${batchId}:`, err);
+      
+  //     // Extract API response from error
+  //     let apiResponse = null;
+  //     if (err.apiResponse) {
+  //       apiResponse = err.apiResponse;
+  //     } else if (err.response?.data) {
+  //       apiResponse = err.response.data;
+  //     }
+      
+  //     // Throw enriched error
+  //     const enrichedError = new Error(err.message);
+  //     enrichedError.apiResponse = apiResponse;
+  //     enrichedError.statusCode = err.statusCode;
+      
+  //     throw enrichedError;
+  //   } finally {
+  //     loading.value = false;
+  //   }
+  // };
 
   /**
    * Get batch progress (manual check)
@@ -701,6 +1035,8 @@ export const useBatchStore = defineStore('batch', () => {
     authorizeBatch,        // ✨ New
     getBatchProgress,      // ✨ New
     getBatchDetails,       // ✨ New
+    rejectBatch,            
+    deleteBatch, 
     uploadBatchFile,
     uploadContact,
     exportBatchData,

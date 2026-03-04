@@ -215,6 +215,52 @@ export const useTransferStore = defineStore("transfer", () => {
     }
   }
 
+  async function fetchAllTransferUploadLogs() {
+    try {
+      loading.value = true;
+      
+      console.log('🔍 Fetching all transfer upload logs...');
+      
+      const response = await transferService.getTransferUploadLogs({
+        limit: 10000
+      });
+      
+      console.log('📦 Raw API Response:', response);
+      
+      // Handle different response structures
+      let data = null;
+      
+      if (response?.data?.data && Array.isArray(response.data.data)) {
+        data = response.data.data;
+      } else if (response?.data && Array.isArray(response.data)) {
+        data = response.data;
+      } else if (Array.isArray(response)) {
+        data = response;
+      }
+      
+      console.log('📋 Processed data:', data);
+      console.log('🔢 Data length:', data?.length || 0);
+      
+      if (data && Array.isArray(data) && data.length > 0) {
+        allLogs.value = data;
+        updatePagination();
+        console.log('✅ Logs loaded successfully:', allLogs.value.length);
+        console.log('📊 First log sample:', allLogs.value[0]);
+      } else {
+        console.warn('⚠️ No valid data found in response');
+        allLogs.value = [];
+      }
+      
+      return response;
+    } catch (error) {
+      console.error('❌ Error fetching all logs:', error);
+      allLogs.value = [];
+      throw error;
+    } finally {
+      loading.value = false;
+    }
+  }
+
   async function fetchTransferLogDetail(id) {
     try {
       loading.value = true;
@@ -354,6 +400,7 @@ export const useTransferStore = defineStore("transfer", () => {
     
     // Actions
     fetchAllLogs,
+    fetchAllTransferUploadLogs,
     fetchTransferLogDetail,
     exportLogs,
     setFilters,

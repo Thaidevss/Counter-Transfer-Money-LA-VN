@@ -3,6 +3,7 @@
     <!-- Batch Table สำหรับ pending status -->
     <a-card class="pending-card">
       <BatchTable 
+        ref="batchTableRef"
         :batches="pendingBatches"
         :loading="loading"
         status="pending"
@@ -73,27 +74,13 @@ import BatchTable from '../components/transfer/UploadContactTable.vue'
 import { useBatchStore } from '../stores/uploadContact'
 import { useAuthStore } from '../stores/auth'
 
-import { defineEmits } from 'vue'
-
-const emit = defineEmits([
-  'refresh',
-  'authorization-complete', // เพิ่มตัวนี้
-  'authorization-error'     // เพิ่มตัวนี้
-])
-
 const batchStore = useBatchStore()
 const authStore = useAuthStore()
 
-// State
+// Refs
+const batchTableRef = ref(null)
 const loading = ref(false)
 const actionHistory = ref([])
-
-// ในส่วน state
-const progressTracking = ref({
-  isInProgress: false,
-  batchId: null,
-  progressData: null
-})
 
 // Computed
 const currentUser = computed(() => authStore.user || {})
@@ -123,7 +110,9 @@ async function loadBatches() {
   }
 }
 
-// ใน pending.vue
+/**
+ * Handle batch authorization with progress tracking
+ */
 async function handleAuthorizeBatch(authData) {
   try {
     console.log('🚀 Starting batch authorization:', authData)
@@ -139,14 +128,25 @@ async function handleAuthorizeBatch(authData) {
     
     // ตั้งค่า options สำหรับ polling
     const pollOptions = {
-      interval: 2000,
-      maxAttempts: 300,
+      interval: 2000, // Poll ทุก 2 วินาที
+      maxAttempts: 300, // สูงสุด 10 นาที
       
       onProgress: (progress, attempts) => {
         console.log(`📊 Progress update (attempt ${attempts}):`, progress)
         
-        // ส่ง progress data ไปยัง child component (BatchTable)
-        // child component จะอัพเดท progress modal เอง
+        // อัพเดท progress ผ่าน child component ref
+        if (batchTableRef.value && batchTableRef.value.updateBatchProgress) {
+          batchTableRef.value.updateBatchProgress({
+            batchId: authData.batchId,
+            status: progress.status || 'processing',
+            progress: progress.progress || 0,
+            processed: progress.processed || 0,
+            total: progress.total || 0,
+            successCount: progress.successCount || 0,
+            failedCount: progress.failedCount || 0,
+            message: progress.message || 'Processing...'
+          })
+        }
       },
       
       onComplete: (batchDetails, progress) => {
@@ -154,16 +154,21 @@ async function handleAuthorizeBatch(authData) {
         
         const finalBatch = batchDetails.data || batchDetails
         
+        // อัพเดท complete status ใน child component
+        if (batchTableRef.value && batchTableRef.value.completeBatchProcessing) {
+          batchTableRef.value.completeBatchProcessing(finalBatch)
+        }
+        
         // Add to action history
         addToHistory(
           authData.batchId, 
           finalBatch.status === 'completed' ? 'approved' : 'processed',
           authData.reason || '',
           {
-            successCount: progress.successCount,
-            failedCount: progress.failedCount,
-            errorCount: progress.errorCount,
-            total: progress.total
+            successCount: progress.successCount || 0,
+            failedCount: progress.failedCount || 0,
+            errorCount: progress.errorCount || 0,
+            total: progress.total || 0
           }
         )
         
@@ -183,6 +188,11 @@ async function handleAuthorizeBatch(authData) {
       onError: (error) => {
         console.error('❌ Authorization error:', error)
         
+        // อัพเดท error ใน child component
+        if (batchTableRef.value && batchTableRef.value.handleBatchProcessingError) {
+          batchTableRef.value.handleBatchProcessingError(error)
+        }
+        
         // Add error to history
         addToHistory(
           authData.batchId,
@@ -194,17 +204,23 @@ async function handleAuthorizeBatch(authData) {
       }
     }
     
-    // Call store's authorizeBatch
+    // Call store's authorizeBatch with polling options
     const result = await batchStore.authorizeBatch(
       authData.batchId,
       userData,
       pollOptions
     )
     
-    console.log('✅ Authorization result:', result)
+    console.log('✅ Authorization initiated:', result)
     
   } catch (error) {
     console.error('❌ Authorization failed:', error)
+    
+    // อัพเดท error ใน child component
+    if (batchTableRef.value && batchTableRef.value.handleBatchProcessingError) {
+      batchTableRef.value.handleBatchProcessingError(error)
+    }
+    
     message.error(error.message || 'Authorization failed. Please try again.')
     
     // Add error to history
@@ -219,77 +235,105 @@ async function handleAuthorizeBatch(authData) {
 /**
  * Handle batch rejection
  */
+// ถ้า store รับแบบนี้: rejectBatch(batchId, rejectBy, reason, options)
 async function handleRejectBatch(rejectData) {
   try {
     console.log('🚫 Rejecting batch:', rejectData)
     
-    const payload = {
-      batchId: rejectData.batchId,
-      userId: rejectData.userId || currentUser.value.USERAD || currentUser.value.username || 'system',
-      userName: rejectData.userName || currentUser.value.EMPNAME || currentUser.value.displayName || 'System User',
-      reason: rejectData.reason || '',
-      rejectedAt: new Date().toISOString()
-    }
+    loading.value = true
     
-    console.log('📤 Reject payload:', payload)
-    
-    // TODO: Implement reject API in store
-    // For now, just show message
-    message.warning('Reject function is not yet implemented in store')
-    
-    // Add to history
-    addToHistory(
-      payload.batchId,
-      'rejected',
-      payload.reason
+    await batchStore.rejectBatch(
+      rejectData.batchId, 
+      rejectData.userName || rejectData.userId || currentUser.value.EMPNAME || 'system',
+      rejectData.reason || 'Batch rejected',  // reason เป็น parameter ที่ 3
+      {  // options เป็น parameter ที่ 4
+        onSuccess: (response) => {
+          console.log('✅ Reject success:', response)
+          addToHistory(
+            rejectData.batchId,
+            'rejected',
+            rejectData.reason || 'Batch rejected',
+            {
+              successCount: 1,
+              failedCount: 0,
+              total: 1
+            }
+          )
+        },
+        onError: (error) => {
+          console.error('❌ Reject error:', error)
+          addToHistory(
+            rejectData.batchId,
+            'error',
+            error.message || 'Rejection failed'
+          )
+        }
+      }
     )
     
-    // Refresh batches
     await loadBatches()
-    
-    message.success(`Batch ${payload.batchId} rejected successfully`)
+    message.success(`Batch ${rejectData.batchId} rejected successfully`)
     
   } catch (error) {
     console.error('❌ Rejection failed:', error)
     message.error(error.message || 'Rejection failed. Please try again.')
+  } finally {
+    loading.value = false
   }
 }
 
-/**
- * Handle batch deletion
- */
+// แก้ไข handleDeleteBatch
 async function handleDeleteBatch(deleteData) {
   try {
     console.log('🗑️ Deleting batch:', deleteData)
     
-    const payload = {
-      batchId: deleteData.batchId,
-      userId: deleteData.userId || currentUser.value.USERAD || currentUser.value.username || 'system',
-      userName: deleteData.userName || currentUser.value.EMPNAME || currentUser.value.displayName || 'System User',
-      deletedAt: new Date().toISOString()
-    }
+    loading.value = true
     
-    console.log('📤 Delete payload:', payload)
-    
-    // TODO: Implement delete API in store
-    // For now, just show message
-    message.warning('Delete function is not yet implemented in store')
-    
-    // Add to history
-    addToHistory(
-      payload.batchId,
-      'deleted',
-      'Batch deleted by user'
+    // เรียกใช้ store โดยตรง
+    await batchStore.deleteBatch(
+      deleteData.batchId,
+      deleteData.userName || deleteData.userId || currentUser.value.EMPNAME || 'system',
+      {
+        onSuccess: (response, deletedBatch) => {
+          console.log('✅ Delete success:', response)
+          addToHistory(
+            deleteData.batchId,
+            'deleted',
+            'Batch deleted',
+            {
+              totalRows: deletedBatch?.totalRows || 0,
+              totalAmount: deletedBatch?.totalAmount || 0
+            }
+          )
+        },
+        onError: (error) => {
+          console.error('❌ Delete error:', error)
+          addToHistory(
+            deleteData.batchId,
+            'error',
+            error.message || 'Deletion failed'
+          )
+        }
+      }
     )
     
-    // Refresh batches
+    // Refresh batches after delete
     await loadBatches()
     
-    message.success(`Batch ${payload.batchId} deleted successfully`)
+    message.success(`Batch ${deleteData.batchId} deleted successfully`)
     
   } catch (error) {
     console.error('❌ Delete failed:', error)
     message.error(error.message || 'Delete failed. Please try again.')
+    
+    showErrorModal(
+      'Delete Failed',
+      `Failed to delete batch: ${deleteData.batchId}`,
+      error,
+      deleteData.batchId
+    )
+  } finally {
+    loading.value = false
   }
 }
 
@@ -300,7 +344,9 @@ function handleViewBatchDetails(batch) {
   console.log('👁️ View batch details:', batch)
   
   // Set selected batch in store
-  batchStore.selectBatch(batch)
+  if (batchStore.selectBatch) {
+    batchStore.selectBatch(batch)
+  }
   
   // You can add additional logic here like:
   // - Open a detailed modal
@@ -312,19 +358,52 @@ function handleViewBatchDetails(batch) {
  * Add action to history
  */
 function addToHistory(batchId, action, reason = '', stats = null) {
-  actionHistory.value.unshift({
-    id: Date.now().toString(),
+  const historyItem = {
+    id: `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     batchId: batchId,
     action: action,
     userName: currentUser.value.EMPNAME || currentUser.value.displayName || 'System',
     timestamp: new Date().toISOString(),
     reason: reason,
     stats: stats
-  })
+  }
+  
+  console.log('📝 Adding to history:', historyItem)
+  
+  actionHistory.value.unshift(historyItem)
   
   // Keep only last 20 items
   if (actionHistory.value.length > 20) {
     actionHistory.value = actionHistory.value.slice(0, 20)
+  }
+  
+  // Save to localStorage for persistence (optional)
+  try {
+    const savedHistory = localStorage.getItem('batch_action_history')
+    const history = savedHistory ? JSON.parse(savedHistory) : []
+    history.unshift(historyItem)
+    
+    // Keep only last 50 items in localStorage
+    const trimmedHistory = history.slice(0, 50)
+    localStorage.setItem('batch_action_history', JSON.stringify(trimmedHistory))
+  } catch (error) {
+    console.error('❌ Failed to save history to localStorage:', error)
+  }
+}
+
+/**
+ * Load history from localStorage
+ */
+function loadHistory() {
+  try {
+    const savedHistory = localStorage.getItem('batch_action_history')
+    if (savedHistory) {
+      const history = JSON.parse(savedHistory)
+      // Show only last 20 items
+      actionHistory.value = history.slice(0, 20)
+    }
+  } catch (error) {
+    console.error('❌ Failed to load history from localStorage:', error)
   }
 }
 
@@ -394,8 +473,14 @@ function formatDateTime(dateTimeString) {
 
 // Lifecycle
 onMounted(async () => {
-  console.log('🎬 Component mounted')
+  console.log('🎬 Pending view mounted')
+  
+  // Load history from localStorage
+  loadHistory()
+  
+  // Load batches
   await loadBatches()
+  
   console.log('📊 Pending batches:', pendingBatches.value)
 })
 </script>

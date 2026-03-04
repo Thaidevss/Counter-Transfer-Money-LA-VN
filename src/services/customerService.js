@@ -62,7 +62,10 @@ export const customerService = {
     try {
       const response = await api.post('/customer/check', {
         account_no: accountData.accountNo,
-        bank_code: accountData.bankCode
+        bank_code: accountData.bankCode,
+        cif: accountData.cif,
+        sender_account_no: accountData.senderAccountNo,       // ✅ เพิ่ม
+        sender_account_name: accountData.senderAccountName     // ✅ เพิ่ม
       })
       
       if (response.data?.data) {

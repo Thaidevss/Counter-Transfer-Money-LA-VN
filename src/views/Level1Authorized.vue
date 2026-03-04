@@ -76,12 +76,18 @@ const pageSubtitle = computed(() => {
 
 const transfers = computed(() => {
   console.log('📊 All transfers:', transferStore.transfers)
-  
+
   const historyTransfers = transferStore.transfers.filter(transfer => 
-    transfer.status === 'failed' || transfer.status === 'authorized_level1'
+    (
+      transfer.status === 'authorized_level1' ||  
+      transfer.status === 'failed' || 
+      transfer.status === 'success'
+    )
+    &&
+    Number(transfer.SENDING_AMOUNT) <= 50000000
   )
-  
-  console.log('📋 History transfers:', historyTransfers)
+
+  console.log('📋 History transfers ( < 50M ):', historyTransfers)
   return historyTransfers
 })
 

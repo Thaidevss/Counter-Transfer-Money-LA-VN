@@ -201,6 +201,53 @@ async deleteTransfer(id) {
 
   
  // 🔥 APPROVE LEVEL 1
+// async approveLevel1(transactionRef) {
+//   try {
+//     console.log('🟢 Approving Level 1 for:', transactionRef);
+    
+//     const requestBody = {
+//       transaction_ref: transactionRef,
+//       authorized_by: this.getCurrentUser()
+//     };
+
+//     console.log('📤 Sending approve L1 request:', requestBody);
+
+//     const response = await api.post("/transfer/authorize/level1", requestBody);
+    
+//     console.log('✅ Approve Level 1 success:', response.data);
+//     return response.data;
+//   } catch (error) {
+//     console.error("❌ Approve Level 1 failed:", {
+//       status: error.response?.status,
+//       data: error.response?.data,
+//       message: error.message
+//     });
+    
+//     const apiErrorData = error.response?.data;
+    
+//     if (apiErrorData) {
+//       console.log('🔴 API Error Data:', apiErrorData);
+      
+//       // สร้าง Error object ที่มีข้อมูลครบ
+//       const apiError = new Error(apiErrorData.message || 'BAD REQUEST');
+      
+//       Object.assign(apiError, {
+//         apiResponse: apiErrorData,
+//         statusCode: apiErrorData.statusCode,
+//         errorCode: apiErrorData.error,
+//         responseData: apiErrorData.data,
+//         originalError: error
+//       });
+      
+//       throw apiError;
+//     }
+    
+//     // ถ้าไม่มี API response data
+//     throw error;
+//   }
+// },
+
+// ใน transferService.js - approveLevel1
 async approveLevel1(transactionRef) {
   try {
     console.log('🟢 Approving Level 1 for:', transactionRef);
@@ -212,7 +259,13 @@ async approveLevel1(transactionRef) {
 
     console.log('📤 Sending approve L1 request:', requestBody);
 
-    const response = await api.post("/transfer/authorize/level1", requestBody);
+    // ใช้ Promise.race เพื่อจัดการ timeout ด้วยตัวเอง
+    const response = await Promise.race([
+      api.post("/transfer/authorize/level1", requestBody),
+      new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('REQUEST_TIMEOUT')), 55000)
+      )
+    ]);
     
     console.log('✅ Approve Level 1 success:', response.data);
     return response.data;
@@ -220,15 +273,40 @@ async approveLevel1(transactionRef) {
     console.error("❌ Approve Level 1 failed:", {
       status: error.response?.status,
       data: error.response?.data,
-      message: error.message
+      message: error.message,
+      code: error.code
     });
+    
+    // จัดการกรณี timeout
+    if (error.message === 'REQUEST_TIMEOUT' || error.code === 'ECONNABORTED') {
+      console.log('⚠️ Request timeout - checking transaction status...');
+      
+      // ลองตรวจสอบสถานะ
+      try {
+        const statusCheck = await api.get(`/transfer/${transactionRef}/status`, { 
+          timeout: 5000 
+        });
+        
+        if (statusCheck.data?.data?.status) {
+          console.log('✅ Transaction status found:', statusCheck.data.data.status);
+          return statusCheck.data;
+        }
+      } catch (statusError) {
+        console.log('⚠️ Status check failed:', statusError.message);
+      }
+      
+      const timeoutError = new Error('timeout of 15000ms exceeded');
+      timeoutError.code = 'ECONNABORTED';
+      timeoutError.timeout = true;
+      timeoutError.transactionRef = transactionRef;
+      throw timeoutError;
+    }
     
     const apiErrorData = error.response?.data;
     
     if (apiErrorData) {
       console.log('🔴 API Error Data:', apiErrorData);
       
-      // สร้าง Error object ที่มีข้อมูลครบ
       const apiError = new Error(apiErrorData.message || 'BAD REQUEST');
       
       Object.assign(apiError, {
@@ -242,7 +320,6 @@ async approveLevel1(transactionRef) {
       throw apiError;
     }
     
-    // ถ้าไม่มี API response data
     throw error;
   }
 },

@@ -46,13 +46,18 @@ const pageSubtitle = computed(() => {
 
 const transfers = computed(() => {
   console.log('📊 All transfers:', transferStore.transfers)
-  
-  // กรองเฉพาะ transfers ที่มีสถานะเป็น success, failed, หรือ rejected
+
   const historyTransfers = transferStore.transfers.filter(transfer => 
-    transfer.status === 'authorized_level2' ||  transfer.status === 'failed' || transfer.status === 'success'
+    (
+      transfer.status === 'authorized_level2' ||  
+      transfer.status === 'failed' || 
+      transfer.status === 'success'
+    )
+    &&
+    Number(transfer.SENDING_AMOUNT) > 50000000
   )
-  
-  console.log('📋 History transfers:', historyTransfers)
+
+  console.log('📋 History transfers ( > 50M ):', historyTransfers)
   return historyTransfers
 })
 
@@ -70,8 +75,6 @@ async function loadTransfers() {
 
 function handleViewTransfer(transfer) {
   console.log('👀 View transfer details:', transfer)
-  // ฟังก์ชันนี้จะถูกเรียกเมื่อผู้ใช้คลิกปุ่ม View
-  // TransferTable จะเปิด modal แสดงรายละเอียดให้อัตโนมัติ
 }
 
 onMounted(() => {

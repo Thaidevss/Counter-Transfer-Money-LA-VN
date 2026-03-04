@@ -281,6 +281,42 @@ const routes = [
     }
   },
   {
+    path: '/transfer/upload/logs',
+    name: 'TransferUploadLogs',
+    component: () => import('../views/TransferUploadLogs.vue'),
+    meta: { 
+      title: 'Transfer Upload Logs',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/report',
+    name: 'TransferReport',
+    component: () => import('../views/reportTransfer.vue'),
+    meta: { 
+      title: 'Transfer Report',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/transfer/report-upload',
+    name: 'TransferReportUpload',
+    component: () => import('../views/reportTransferUpload.vue'),
+    meta: { 
+      title: 'Transfer Report Upload',
+      requiresAuth: true 
+    }
+  },
+  {
+    path: '/reports/rbd',
+    name: 'TransferReportRBD',
+    component: () => import('../views/reportTransferRBD.vue'),
+    meta: { 
+      title: 'Transfer Report RBD',
+      requiresAuth: true 
+    }
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('../views/Login.vue'),

@@ -236,89 +236,190 @@ transformToApiFormat(data) {
     }
   },
 
+  async rejectedBatch(batchId, rejectBy, rejectReason) {
+    try {
+      const requestBody = { batchId, rejectBy, rejectReason };
+      
+      console.log('📋 Rejecting batch:', requestBody);
+      
+      const response = await api.post('/transfer/batch/rejected', requestBody);
+      
+      console.log('✅ Batch rejected:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error("❌ Error rejecting batch:", error);
+      
+      const apiError = new Error(error.response?.data?.message || "Failed to reject batch");
+      apiError.apiResponse = error.response?.data || error.data;
+      apiError.statusCode = error.response?.status || error.statusCode;
+      
+      throw apiError;
+    }
+  },
+
+  async deletedBatch(batchId, deletedBy) {
+    try {
+      const requestBody = { batchId, deletedBy };
+      
+      console.log('📋 Deleting batch:', requestBody);
+      
+      const response = await api.post('/transfer/batch/deleted', requestBody);
+      
+      console.log('✅ Batch deleted:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error("❌ Error deleting batch:", error);
+      
+      const apiError = new Error(error.response?.data?.message || "Failed to delete batch");
+      apiError.apiResponse = error.response?.data || error.data;
+      apiError.statusCode = error.response?.status || error.statusCode;
+      
+      throw apiError;
+    }
+  },
+
   // Polling function to track batch progress
+  // async pollBatchProgress(batchId, options = {}) {
+  //   const {
+  //     interval = 2000, // Poll every 2 seconds
+  //     maxAttempts = 150, // Maximum 150 attempts (5 minutes)
+  //     onProgress = null, // Callback for progress updates
+  //     onComplete = null, // Callback when completed
+  //     onError = null // Callback on error
+  //   } = options;
+
+  //   let attempts = 0;
+    
+  //   return new Promise((resolve, reject) => {
+  //     const pollInterval = setInterval(async () => {
+  //       attempts++;
+        
+  //       try {
+  //         const progress = await this.getBatchProgress(batchId);
+          
+  //         console.log(`📊 Poll attempt ${attempts}/${maxAttempts}:`, {
+  //           status: progress.status,
+  //           progress: progress.progress,
+  //           processed: progress.processed,
+  //           total: progress.total
+  //         });
+          
+  //         // Call progress callback if provided
+  //         if (onProgress) {
+  //           onProgress(progress, attempts);
+  //         }
+          
+  //         // ✅ เพิ่ม status ที่เป็นไปได้ทั้งหมด
+  //         const completedStatuses = [
+  //           'completed',
+  //           'partially_completed', // ✨ เพิ่มตัวนี้
+  //           'failed',
+  //           'error'
+  //         ];
+          
+  //         // Check if processing is complete
+  //         if (progress.isCompleted || completedStatuses.includes(progress.status)) {
+            
+  //           console.log('✅ Batch processing finished with status:', progress.status);
+            
+  //           clearInterval(pollInterval);
+            
+  //           // Fetch final batch details
+  //           const batchDetails = await this.getBatchDetails(batchId);
+            
+  //           if (onComplete) {
+  //             onComplete(batchDetails, progress);
+  //           }
+            
+  //           resolve({
+  //             progress,
+  //             batchDetails
+  //           });
+  //         }
+          
+  //         // Check if max attempts reached
+  //         if (attempts >= maxAttempts) {
+  //           clearInterval(pollInterval);
+  //           const error = new Error('Batch processing timeout: Maximum polling attempts reached');
+            
+  //           if (onError) {
+  //             onError(error);
+  //           }
+            
+  //           reject(error);
+  //         }
+          
+  //       } catch (error) {
+  //         clearInterval(pollInterval);
+  //         console.error('❌ Error polling batch progress:', error);
+          
+  //         if (onError) {
+  //           onError(error);
+  //         }
+          
+  //         reject(error);
+  //       }
+  //     }, interval);
+  //   });
+  // }
+  // ใน uploadContactService.js
   async pollBatchProgress(batchId, options = {}) {
     const {
-      interval = 2000, // Poll every 2 seconds
-      maxAttempts = 150, // Maximum 150 attempts (5 minutes)
-      onProgress = null, // Callback for progress updates
-      onComplete = null, // Callback when completed
-      onError = null // Callback on error
+      interval = 3000,
+      getInterval,  // 👈 เพิ่มตัวนี้
+      maxAttempts = 200,
+      onProgress,
+      onComplete,
+      onError
     } = options;
 
     let attempts = 0;
-    
-    return new Promise((resolve, reject) => {
-      const pollInterval = setInterval(async () => {
+
+    const poll = async () => {
+      try {
         attempts++;
         
-        try {
-          const progress = await this.getBatchProgress(batchId);
-          
-          console.log(`📊 Poll attempt ${attempts}/${maxAttempts}:`, {
-            status: progress.status,
-            progress: progress.progress,
-            processed: progress.processed,
-            total: progress.total
-          });
-          
-          // Call progress callback if provided
-          if (onProgress) {
-            onProgress(progress, attempts);
-          }
-          
-          // ✅ เพิ่ม status ที่เป็นไปได้ทั้งหมด
-          const completedStatuses = [
-            'completed',
-            'partially_completed', // ✨ เพิ่มตัวนี้
-            'failed',
-            'error'
-          ];
-          
-          // Check if processing is complete
-          if (progress.isCompleted || completedStatuses.includes(progress.status)) {
-            
-            console.log('✅ Batch processing finished with status:', progress.status);
-            
-            clearInterval(pollInterval);
-            
-            // Fetch final batch details
-            const batchDetails = await this.getBatchDetails(batchId);
-            
-            if (onComplete) {
-              onComplete(batchDetails, progress);
-            }
-            
-            resolve({
-              progress,
-              batchDetails
-            });
-          }
-          
-          // Check if max attempts reached
-          if (attempts >= maxAttempts) {
-            clearInterval(pollInterval);
-            const error = new Error('Batch processing timeout: Maximum polling attempts reached');
-            
-            if (onError) {
-              onError(error);
-            }
-            
-            reject(error);
-          }
-          
-        } catch (error) {
-          clearInterval(pollInterval);
-          console.error('❌ Error polling batch progress:', error);
-          
-          if (onError) {
-            onError(error);
-          }
-          
-          reject(error);
+        const progress = await this.getBatchProgress(batchId);
+        
+        if (onProgress) {
+          onProgress(progress, attempts);
         }
-      }, interval);
-    });
+
+        // Check if completed
+        if (progress.status === 'completed' || 
+            progress.status === 'failed' ||
+            progress.status === 'partially_completed') {
+          
+          const batchDetails = await this.getBatchDetails(batchId);
+          
+          if (onComplete) {
+            onComplete(batchDetails, progress);
+          }
+          
+          return { batchDetails, progress };
+        }
+
+        // Check timeout
+        if (attempts >= maxAttempts) {
+          throw new Error('Batch processing timeout: Maximum polling attempts reached');
+        }
+
+        // 👇 ใช้ getInterval ถ้ามี ไม่งั้นใช้ interval
+        const currentInterval = getInterval ? getInterval(attempts) : interval;
+        
+        await new Promise(resolve => setTimeout(resolve, currentInterval));
+        return poll();
+        
+      } catch (error) {
+        console.error('Polling error:', error);
+        if (onError) {
+          onError(error);
+        }
+        throw error;
+      }
+    };
+
+    return poll();
   }
 };
 

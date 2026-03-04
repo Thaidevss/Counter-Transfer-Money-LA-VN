@@ -49,14 +49,16 @@
           >
             <template #description>
               <div class="error-description">
-                <div>Please check:</div>
+                <!-- <div>Please check:</div>
                 <ul>
                   <li>Account number format and length</li>
                   <li>Bank code compatibility</li>
                   <li>Network connectivity</li>
-                </ul>
-                <a-button size="small" type="link" @click="resetVerification" class="retry-link">
-                  Try with different account
+                </ul> -->
+                <a-button size="small" type="link" @click="resetVerification" class="retry-link" >
+                  <span class="underline-text">
+                    Try with different account
+                  </span>
                 </a-button>
               </div>
             </template>
@@ -329,28 +331,119 @@ onMounted(() => {
   }
 })
 
+// async function handleVerify() {
+//   if (!formState.value.accountNo) {
+//     message.warning(t('step2.validation.required'))
+//     return
+//   }
+
+//   if (!transferStore.step1.BANK_CODE) {
+//     message.error('Bank code is missing. Please go back and select a bank.')
+//     return
+//   }
+
+//   try {
+//     errorMessage.value = null
+//     const response = await transferStore.verifyAccount({
+//       accountNo: formState.value.accountNo,
+//       bankCode: transferStore.step1.BANK_CODE
+//     })
+    
+//     accountInfo.value = response
+    
+//     message.success(t('step2.verification.success.create'))
+//   } catch (error) {
+//     errorMessage.value = error.message || 'Account verification failed'
+//     accountInfo.value = null
+    
+//     if (error.message.includes('not found') || error.message.includes('invalid')) {
+//       message.error('Invalid account number or account not found')
+//     } else {
+//       message.error('Account verification failed: ' + error.message)
+//     }
+//   }
+// }
+
 async function handleVerify() {
+  // ✅ Log ข้อมูลจาก store ก่อนตรวจสอบ
+  console.log('🔍 ====== START VERIFY ACCOUNT ======')
+  console.log('📦 Step0 Data (Sender Info):', {
+    cif: transferStore.step0?.cif,
+    selectedAccount: transferStore.step0?.selectedAccount,
+    fullStep0: transferStore.step0
+  })
+  
+  console.log('📦 Step1 Data (Bank & Country):', {
+    BANK_CODE: transferStore.step1?.BANK_CODE,
+    SEND_COUNTRY: transferStore.step1?.SEND_COUNTRY,
+    RECEIVE_COUNTRY: transferStore.step1?.RECEIVE_COUNTRY,
+    fullStep1: transferStore.step1
+  })
+  
+  console.log('📦 Step2 Data (Current Form - Before Verify):', {
+    accountNo: formState.value.accountNo,
+    fullStep2: transferStore.step2
+  })
+
   if (!formState.value.accountNo) {
+    console.warn('❌ Validation failed: Account number is empty')
     message.warning(t('step2.validation.required'))
     return
   }
 
   if (!transferStore.step1.BANK_CODE) {
+    console.warn('❌ Validation failed: Bank code is missing', {
+      step1: transferStore.step1
+    })
     message.error('Bank code is missing. Please go back and select a bank.')
     return
   }
 
   try {
     errorMessage.value = null
+    
+    console.log('🚀 Sending verify request with payload:', {
+      accountNo: formState.value.accountNo,
+      bankCode: transferStore.step1.BANK_CODE,
+      // Optional: ถ้าต้องการส่ง sender info ด้วย
+      senderCif: transferStore.step0?.cif,
+      senderAccount: transferStore.step0?.selectedAccount?.accountNumber
+    })
+    
+    // const response = await transferStore.verifyAccount({
+    //   accountNo: formState.value.accountNo,
+    //   bankCode: transferStore.step1.BANK_CODE
+    // })
     const response = await transferStore.verifyAccount({
       accountNo: formState.value.accountNo,
-      bankCode: transferStore.step1.BANK_CODE
+      bankCode: transferStore.step1.BANK_CODE,
+      
+      // เพิ่มส่วนนี้
+      cif: transferStore.step0?.cif,
+      senderAccountNo: transferStore.step0?.selectedAccount?.accountNumber,
+      senderAccountName: transferStore.step0?.selectedAccount?.accountName
     })
+    
+    
+    console.log('✅ Verify response received:', response)
     
     accountInfo.value = response
     
+    console.log('📦 Step2 Data (After Verify):', {
+      ...transferStore.step2,
+      newAccountInfo: response
+    })
+    
     message.success(t('step2.verification.success.create'))
+    
   } catch (error) {
+    console.error('❌ Verify account failed:', {
+      error: error,
+      message: error.message,
+      response: error.response?.data,
+      status: error.response?.status
+    })
+    
     errorMessage.value = error.message || 'Account verification failed'
     accountInfo.value = null
     
@@ -359,6 +452,8 @@ async function handleVerify() {
     } else {
       message.error('Account verification failed: ' + error.message)
     }
+  } finally {
+    console.log('🔍 ====== END VERIFY ACCOUNT ======')
   }
 }
 
@@ -514,9 +609,17 @@ function handleNext() {
 }
 
 .retry-link {
-  padding: 0;
+  padding: 0 !important;
   font-weight: 600;
   color: #dc2626 !important;
+}
+
+.underline-text {
+  text-decoration: underline;
+}
+
+:deep(.retry-link) {
+  text-decoration: underline !important;
 }
 
 /* Bank Info Card */

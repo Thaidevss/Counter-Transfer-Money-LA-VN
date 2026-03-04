@@ -2,13 +2,14 @@
   <a-modal
     :open="visible"
     :title="title"
-    :width="680"
+    :width="1000"
     :footer="null"
     :maskClosable="false"
     :closable="showCloseButton"
     class="banking-progress-modal"
     centered
     @cancel="handleCancel"
+    @close="handleClose"
   >
     <!-- Progress Header -->
     <div class="progress-header">
@@ -90,50 +91,53 @@
       </div>
     </div>
 
-    <!-- Processing Steps -->
-    <div class="steps-section" v-if="steps.length > 0">
-      <div class="section-title">
-        <arrow-right-outlined />
-        <span>Processing Steps</span>
-      </div>
-      <div class="steps-list">
-        <div
-          v-for="(step, index) in steps"
-          :key="index"
-          class="step-item"
-          :class="step.status"
-        >
-          <div class="step-icon">
-            <component 
-              :is="getStepIcon(step.status)" 
-              :style="{ color: getStepColor(step.status) }"
-            />
-          </div>
-          <div class="step-content">
-            <div class="step-label">{{ step.label }}</div>
-            <div class="step-details">
-              <span v-if="step.message" class="step-message">{{ step.message }}</span>
-              <span v-if="step.time" class="step-time">{{ step.time }}</span>
+    <!-- Two Column Layout: Processing Steps and Recent Activity -->
+    <div class="two-column-layout">
+      <!-- Processing Steps -->
+      <div class="steps-section" v-if="steps.length > 0">
+        <div class="section-title">
+          <arrow-right-outlined />
+          <span>Processing Steps</span>
+        </div>
+        <div class="steps-list">
+          <div
+            v-for="(step, index) in steps"
+            :key="index"
+            class="step-item"
+            :class="step.status"
+          >
+            <div class="step-icon">
+              <component 
+                :is="getStepIcon(step.status)" 
+                :style="{ color: getStepColor(step.status) }"
+              />
+            </div>
+            <div class="step-content">
+              <div class="step-label">{{ step.label }}</div>
+              <div class="step-details">
+                <span v-if="step.message" class="step-message">{{ step.message }}</span>
+                <span v-if="step.time" class="step-time">{{ step.time }}</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Recent Activity -->
-    <div class="activity-section" v-if="recentActivities.length > 0">
-      <div class="section-title">
-        <history-outlined />
-        <span>Recent Activity</span>
-      </div>
-      <div class="activity-list">
-        <div
-          v-for="(activity, index) in recentActivities"
-          :key="index"
-          class="activity-item"
-        >
-          <div class="activity-time">{{ activity.time }}</div>
-          <div class="activity-message">{{ activity.message }}</div>
+      <!-- Recent Activity -->
+      <div class="activity-section" v-if="recentActivities.length > 0">
+        <div class="section-title">
+          <history-outlined />
+          <span>Recent Activity</span>
+        </div>
+        <div class="activity-list">
+          <div
+            v-for="(activity, index) in recentActivities"
+            :key="index"
+            class="activity-item"
+          >
+            <div class="activity-time">{{ activity.time }}</div>
+            <div class="activity-message">{{ activity.message }}</div>
+          </div>
         </div>
       </div>
     </div>
@@ -163,7 +167,7 @@
           Retry Failed Items
         </a-button>
         
-        <a-button
+        <!-- <a-button
           v-if="showViewDetailsButton && isCompleted"
           type="primary"
           @click="handleViewDetails"
@@ -171,12 +175,12 @@
         >
           <eye-outlined />
           View Details
-        </a-button>
+        </a-button> -->
         
         <a-button
           v-if="showCloseButton"
           @click="handleClose"
-          size="small"
+          size="medium"
         >
           Close
         </a-button>
@@ -422,6 +426,7 @@ function handleViewDetails() {
 
 function handleClose() {
   emit('close')
+  emit('update:visible', false)
 }
 
 // Timer management
@@ -442,21 +447,6 @@ function stopElapsedTimer() {
   }
 }
 
-// Auto-close logic
-function startAutoCloseTimer() {
-  if (autoCloseTimer.value) clearInterval(autoCloseTimer.value)
-  
-  autoCloseCountdown.value = props.autoCloseDelay
-  autoCloseTimer.value = setInterval(() => {
-    autoCloseCountdown.value--
-    
-    if (autoCloseCountdown.value <= 0) {
-      stopAutoCloseTimer()
-      emit('close')
-    }
-  }, 1000)
-}
-
 function stopAutoCloseTimer() {
   if (autoCloseTimer.value) {
     clearInterval(autoCloseTimer.value)
@@ -468,18 +458,9 @@ function stopAutoCloseTimer() {
 watch(() => props.visible, (newVal) => {
   if (newVal) {
     startElapsedTimer()
-    if (isCompleted.value && props.autoClose) {
-      startAutoCloseTimer()
-    }
   } else {
     stopElapsedTimer()
     stopAutoCloseTimer()
-  }
-})
-
-watch(() => props.status, (newStatus) => {
-  if (newStatus && isCompleted.value && props.autoClose && props.visible) {
-    startAutoCloseTimer()
   }
 })
 
@@ -487,9 +468,6 @@ watch(() => props.status, (newStatus) => {
 onMounted(() => {
   if (props.visible) {
     startElapsedTimer()
-    if (isCompleted.value && props.autoClose) {
-      startAutoCloseTimer()
-    }
   }
 })
 
@@ -733,10 +711,19 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-/* Steps Section */
-.steps-section {
+/* Two Column Layout */
+.two-column-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
   padding: 20px 24px;
   border-bottom: 1px solid #e2e8f0;
+}
+
+/* Steps Section */
+.steps-section {
+  padding: 0;
+  border-bottom: none;
 }
 
 .section-title {
@@ -757,6 +744,9 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .step-item {
@@ -829,13 +819,14 @@ onUnmounted(() => {
 
 /* Activity Section */
 .activity-section {
-  padding: 20px 24px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 0;
+  border-bottom: none;
 }
 
 .activity-list {
-  max-height: 200px;
+  max-height: 300px;
   overflow-y: auto;
+  padding-right: 4px;
 }
 
 .activity-item {
@@ -897,6 +888,10 @@ onUnmounted(() => {
   
   .stat-row {
     grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .two-column-layout {
+    grid-template-columns: 1fr;
   }
   
   .batch-info {

@@ -309,7 +309,7 @@
     <a-modal
       v-model:open="modalVisible"
       :title="`Transaction Raw Data - ${selectedLog?.reqId || 'N/A'}`"
-      width="1000px"
+      width="95%"
       :footer="null"
       class="detail-modal"
       centered
